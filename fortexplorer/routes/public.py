@@ -43,6 +43,11 @@ public_bp = Blueprint("public", __name__)
 
 @public_bp.route("/assets/<path:filename>")
 def serve_assets(filename):
+    if filename.startswith("images/uploads/"):
+        upload_name = filename[len("images/uploads/"):]
+        tmp_dir = current_app.config.get("UPLOADS_DIR")
+        if tmp_dir and os.path.exists(os.path.join(tmp_dir, upload_name)):
+            return send_from_directory(tmp_dir, upload_name)
     return send_from_directory(os.path.join(current_app.root_path, "assets"), filename)
 
 

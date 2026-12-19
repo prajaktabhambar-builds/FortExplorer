@@ -110,7 +110,10 @@ def save_uploaded_image(file_storage, subfolder: str = "uploads") -> dict:
     if size > 5 * 1024 * 1024:
         return {"success": False, "error": "File size exceeds maximum limit of 5MB."}
 
-    target_dir = os.path.join(current_app.root_path, "assets", "images", subfolder)
+    if subfolder == "uploads":
+        target_dir = current_app.config["UPLOADS_DIR"]
+    else:
+        target_dir = os.path.join(current_app.root_path, "assets", "images", subfolder)
     os.makedirs(target_dir, exist_ok=True)
     new_name = f"fe_{secrets.token_hex(8)}.{ext}"
     target_path = os.path.join(target_dir, new_name)

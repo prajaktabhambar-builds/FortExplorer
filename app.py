@@ -22,8 +22,12 @@ def create_app() -> Flask:
     app = Flask(__name__, template_folder="templates", static_folder=None)
     app.config.from_object(Config)
 
-    # Ensure SQLite DB exists and is seeded from database_production_dump.sql
-    ensure_database(app.config["DATABASE_PATH"], app.config["SQL_DUMP_PATH"])
+    # Ensure SQLite DB exists (on Vercel copies bundled seed DB into writable /tmp)
+    ensure_database(
+        app.config["DATABASE_PATH"],
+        app.config["SQL_DUMP_PATH"],
+        app.config.get("SEED_DATABASE_PATH"),
+    )
 
     app.teardown_appcontext(close_db)
 

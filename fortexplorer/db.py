@@ -1,6 +1,7 @@
 """SQLite database connection management for Fort Explorer."""
 
 import os
+import shutil
 import sqlite3
 from pathlib import Path
 from flask import current_app, g
@@ -9,7 +10,11 @@ from flask import current_app, g
 def _configure_conn(conn: sqlite3.Connection) -> sqlite3.Connection:
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = OFF;")
-    conn.execute("PRAGMA journal_mode = WAL;")
+    try:
+        if not os.environ.get("VERCEL"):
+            conn.execute("PRAGMA journal_mode = WAL;")
+    except sqlite3.OperationalError:
+        pass
     return conn
 
 
@@ -46,8 +51,14 @@ def execute_db(sql: str, params=()) -> int:
     return cur.lastrowid
 
 
-def ensure_database(db_path: str, dump_path: str) -> None:
-    """Initialize SQLite DB from MariaDB SQL dump if missing or empty."""
+def ensure_database(db_path: str, dump_path: str, seed_db_path: str | None = None) -> None:
+    """Initialize SQLite DB: on Vercel copy bundled seed DB into writable /tmp; locally seed from SQL dump."""
+    if seed_db_path and os.path.abspath(db_path) != os.path.abspath(seed_db_path):
+        if (not os.path.exists(db_path) or os.path.getsize(db_path) == 0) and os.path.exists(seed_db_path):
+            Path(db_path).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(seed_db_path, db_path)
+            return
+
     needs_seed = not os.path.exists(db_path) or os.path.getsize(db_path) == 0
     if not needs_seed:
         try:
