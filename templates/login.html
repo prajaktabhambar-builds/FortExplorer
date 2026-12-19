@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_login') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="bg-white p-4 p-md-5 rounded-4 shadow-sm border">
+                <div class="text-center mb-4">
+                    <i class="fa-solid fa-shield-halved text-warning fs-1 mb-2"></i>
+                    <h3 class="font-heritage fw-bold text-success">{{ __('nav_login') }}</h3>
+                    <p class="small text-muted">Access your Sahyadri travel diary, wishlist &amp; badges.</p>
+                </div>
+                <form method="POST">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="redirect" value="{{ redirect_to }}">
+                    <div class="mb-3"><label class="form-label small fw-bold">Email Address</label><input type="email" name="email" value="{{ email }}" class="form-control" required placeholder="you@example.com"></div>
+                    <div class="mb-3"><label class="form-label small fw-bold">Password</label><input type="password" name="password" class="form-control" required></div>
+                    <button type="submit" class="btn btn-fe-primary w-100 py-2 fw-bold rounded-pill">Sign In</button>
+                </form>
+                <div class="text-center small mt-3">
+                    New explorer? <a href="{{ url_for('public.register') }}" class="text-success fw-bold">Create an account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

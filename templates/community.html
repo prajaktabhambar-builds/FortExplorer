@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Travel Community - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-4" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container">
+        <h2 class="font-heritage fw-bold mb-1"><i class="fa-solid fa-users-line text-warning me-2"></i>{{ 'भ्रमंती कट्टा - प्रवास अनुभव' if is_marathi else 'Sahyadri Travel Community' }}</h2>
+        <p class="text-white-50 mb-0 small">Share trek stories, photographs, route tips, follow explorers, and report inappropriate content.</p>
+    </div>
+</div>
+<div class="container py-4">
+    <!-- Filter Bar -->
+    <form method="GET" class="bg-white p-3 rounded-4 border shadow-sm mb-4">
+        <div class="row g-2 align-items-center">
+            <div class="col-md-4"><select name="dest" class="form-select form-select-sm"><option value="">All Destinations</option>{% for d in all_destinations %}<option value="{{ d.id }}" {% if dest_filter == d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select></div>
+            <div class="col-md-3"><select name="diff" class="form-select form-select-sm"><option value="">All Difficulties</option>{% for lv in ['Easy','Moderate','Challenging','Difficult'] %}<option {% if diff_filter == lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}</select></div>
+            <div class="col-md-3"><select name="sort" class="form-select form-select-sm"><option value="latest" {% if sort == 'latest' %}selected{% endif %}>Latest Stories</option><option value="top" {% if sort == 'top' %}selected{% endif %}>Most Liked</option></select></div>
+            <div class="col-md-2 d-grid"><button class="btn btn-sm btn-fe-primary">Filter</button></div>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% if is_logged_in %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h6 class="font-heritage fw-bold mb-3">Share Your Story</h6>
+                <form method="POST" enctype="multipart/form-data">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="action" value="create_post">
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><input type="text" name="title" class="form-control form-control-sm" placeholder="Story title..." required></div>
+                        <div class="col-md-3"><select name="destination_id" class="form-select form-select-sm"><option value="">Destination (optional)</option>{% for d in all_destinations %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+                        <div class="col-md-3"><select name="trek_difficulty" class="form-select form-select-sm"><option>Easy</option><option selected>Moderate</option><option>Challenging</option><option>Difficult</option></select></div>
+                    </div>
+                    <textarea name="content" class="form-control form-control-sm mb-2" rows="3" placeholder="Tell us about your expedition..." required></textarea>
+                    <input type="text" name="travel_tips" class="form-control form-control-sm mb-2" placeholder="Quick trek tip (optional)">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <input type="file" name="post_photo" class="form-control form-control-sm" style="max-width:260px;" accept="image/*">
+                        <button type="submit" class="btn btn-sm btn-fe-primary rounded-pill px-4">Publish Story</button>
+                    </div>
+                </form>
+            </div>
+            {% endif %}
+
+            {% for p in posts %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <strong class="text-dark">{{ p.author_name }}</strong>
+                        {% if is_logged_in and p.user_id != current_user.id %}
+                            <button type="button" class="btn btn-sm py-0 px-2 rounded-pill btn-follow-user {% if p.user_id in following_ids %}btn-success{% else %}btn-outline-success{% endif %}" data-user-id="{{ p.user_id }}">
+                                {{ 'Following' if p.user_id in following_ids else '+ Follow' }}
+                            </button>
+                        {% endif %}
+                        {% if p.destination_name %}<a href="{{ url_for('public.destination', slug=p.destination_slug) }}" class="badge bg-success-subtle text-success text-decoration-none">{{ p.destination_name }}</a>{% endif %}
+                        <span class="badge bg-light text-secondary border">{{ p.trek_difficulty }}</span>
+                    </div>
+                    <span class="small text-muted">{{ format_date(p.created_at) }}</span>
+                </div>
+                <h5 class="font-heritage fw-bold"><a href="{{ url_for('public.community_post', id=p.id) }}" class="text-dark text-decoration-none">{{ p.title }}</a></h5>
+                <p class="small text-secondary mb-2">{{ p.content }}</p>
+                {% if p.image_url %}<img src="{{ image_url(p.image_url) }}" class="img-fluid rounded-3 mb-2" style="max-height:320px; width:100%; object-fit:cover;">{% endif %}
+                {% if p.travel_tips %}<div class="p-2 bg-warning-subtle rounded-3 small mb-2"><strong>Tip:</strong> {{ p.travel_tips }}</div>{% endif %}
+                <div class="d-flex justify-content-between pt-2 border-top">
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3 btn-like-post" data-post-id="{{ p.id }}">
+                            <i class="fa-{{ 'solid' if p.id in liked_ids else 'regular' }} fa-heart me-1"></i><span>{{ p.likes_count or 0 }}</span>
+                        </button>
+                        <a href="{{ url_for('public.community_post', id=p.id) }}" class="btn btn-sm btn-outline-secondary rounded-pill px-3">
+                            <i class="fa-regular fa-comment me-1"></i>{{ p.comments_count or 0 }} Comments
+                        </a>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-link text-muted text-decoration-none" onclick="openReportPost({{ p.id }})"><i class="fa-regular fa-flag me-1"></i>Report</button>
+                </div>
+            </div>
+            {% else %}
+            <div class="bg-white rounded-4 p-5 border text-center text-muted">No stories match your filter.</div>
+            {% endfor %}
+        </div>
+        <div class="col-lg-4">
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <h6 class="font-heritage fw-bold border-bottom pb-2 mb-3"><i class="fa-solid fa-trophy text-warning me-2"></i>Top Explorers</h6>
+                {% for ex in top_explorers %}
+                <div class="d-flex justify-content-between align-items-center py-2 border-bottom">
+                    <span class="fw-semibold small">{{ ex.name }}</span>
+                    <span class="badge bg-success-subtle text-success">{{ ex.total_likes }} likes • {{ ex.post_count }} stories</span>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Post Modal -->
+<div class="modal fade" id="reportPostModal" tabindex="-1">
+    <div class="modal-dialog"><div class="modal-content rounded-4">
+        <div class="modal-header"><h5 class="modal-title font-heritage fw-bold">Report Community Post</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+            <input type="hidden" id="reportPostId">
+            <select id="reportPostReason" class="form-select mb-2"><option>Spam or irrelevant promotion</option><option>Disrespectful or abusive content</option><option>Unsafe trekking misinformation</option></select>
+            <textarea id="reportPostDetails" class="form-control" rows="2" placeholder="Optional details..."></textarea>
+            <div id="reportPostMsg" class="small mt-2"></div>
+        </div>
+        <div class="modal-footer"><button type="button" class="btn btn-danger rounded-pill px-4" onclick="submitReportPost()">Submit Report</button></div>
+    </div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.querySelectorAll('.btn-like-post').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const fd = new FormData(); fd.append('action', 'like_post'); fd.append('post_id', btn.dataset.postId);
+        const res = await fetch('/api/community-actions', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.status === 'unauthorized') { window.location.href = '/login'; return; }
+        if (data.status === 'success') {
+            btn.querySelector('span').innerText = data.count;
+            btn.querySelector('i').className = (data.liked ? 'fa-solid' : 'fa-regular') + ' fa-heart me-1';
+        }
+    });
+});
+document.querySelectorAll('.btn-follow-user').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const fd = new FormData(); fd.append('action', 'toggle_follow'); fd.append('target_user_id', btn.dataset.userId);
+        const res = await fetch('/api/community-actions', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.status === 'success') {
+            btn.innerText = data.following ? 'Following' : '+ Follow';
+            btn.className = 'btn btn-sm py-0 px-2 rounded-pill btn-follow-user ' + (data.following ? 'btn-success' : 'btn-outline-success');
+        }
+    });
+});
+function openReportPost(id) {
+    document.getElementById('reportPostId').value = id;
+    document.getElementById('reportPostMsg').innerText = '';
+    new bootstrap.Modal(document.getElementById('reportPostModal')).show();
+}
+async function submitReportPost() {
+    const fd = new FormData();
+    fd.append('action', 'report_post');
+    fd.append('post_id', document.getElementById('reportPostId').value);
+    fd.append('reason', document.getElementById('reportPostReason').value);
+    fd.append('details', document.getElementById('reportPostDetails').value);
+    const res = await fetch('/api/community-actions', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status === 'unauthorized') { window.location.href = '/login'; return; }
+    document.getElementById('reportPostMsg').className = 'small mt-2 alert alert-info';
+    document.getElementById('reportPostMsg').innerText = data.message;
+}
+</script>
+{% endblock %}

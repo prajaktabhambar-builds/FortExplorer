@@ -1,0 +1,8 @@
+{% extends "admin/base_admin.html" %}
+{% block header_title %}All 36 Districts of Maharashtra{% endblock %}
+{% block content %}
+<div class="admin-card"><div class="table-responsive"><table class="table admin-table small">
+    <thead><tr><th>District (EN)</th><th>मराठी नाव</th><th>Division</th><th>Forts</th><th>Total Destinations</th></tr></thead>
+    <tbody>{% for d in districts %}<tr><td class="fw-bold">{{ d.name_en }}</td><td>{{ d.name_mr }}</td><td>{{ d.division }}</td><td><span class="badge bg-success">{{ d.fort_count }}</span></td><td>{{ d.dest_count }}</td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

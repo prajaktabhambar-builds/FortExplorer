@@ -221,7 +221,7 @@ function renderMapMarkers(destList) {
                     </div>
                     ${altitudeInfo ? `<div class="mb-2">${altitudeInfo}</div>` : ''}
                     <div class="d-flex gap-2 mt-2 pt-1 border-top">
-                        <a href="destination.php?slug=${encodeURIComponent(dest.slug)}" class="btn btn-sm btn-fe-primary py-1 px-2 flex-grow-1 text-center" style="font-size:0.75rem;">
+                        <a href="/destination?slug=${encodeURIComponent(dest.slug)}" class="btn btn-sm btn-fe-primary py-1 px-2 flex-grow-1 text-center" style="font-size:0.75rem;">
                             <i class="fa-solid fa-circle-info me-1"></i>Details
                         </a>
                         <a href="${directionUrl}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-dark py-1 px-2" style="font-size:0.75rem;" title="Directions on Google Maps">

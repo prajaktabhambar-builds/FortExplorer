@@ -1,0 +1,202 @@
+{% extends "base.html" %}
+{% block title %}{{ __('journey_title') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-4" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+            <h2 class="font-heritage fw-bold mb-1">{{ __('journey_title') }}</h2>
+            <p class="text-white-50 mb-0 small">{{ __('journey_subtitle') }}</p>
+        </div>
+        <a href="{{ url_for('public.travel_summary') }}" class="btn btn-warning rounded-pill px-4 fw-bold text-dark">
+            <i class="fa-solid fa-certificate me-2"></i>Printable Certificate
+        </a>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- 1. Statistics Cards -->
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-6 col-md-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-2 fw-bold text-success">{{ visited_list|length }}</div><div class="small text-muted">Places Visited</div></div></div>
+        <div class="col-6 col-md-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-2 fw-bold text-danger">{{ forts_conquered }}</div><div class="small text-muted">Forts Conquered</div></div></div>
+        <div class="col-6 col-md-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-2 fw-bold text-primary">{{ districts_visited }}</div><div class="small text-muted">Districts Explored</div></div></div>
+        <div class="col-6 col-md-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-2 fw-bold text-warning">{{ wishlist_list|length }}</div><div class="small text-muted">Wishlisted</div></div></div>
+    </div>
+
+    <!-- 2. Tabs Navigation -->
+    <ul class="nav nav-pills mb-4 gap-2 flex-wrap">
+        <li class="nav-item"><a class="nav-link {% if active_tab == 'visited' %}active bg-success{% endif %}" href="?tab=visited"><i class="fa-solid fa-check-circle me-1"></i>Visited ({{ visited_list|length }})</a></li>
+        <li class="nav-item"><a class="nav-link {% if active_tab == 'timeline' %}active bg-dark{% endif %}" href="?tab=timeline"><i class="fa-solid fa-book-journal-whills me-1"></i>Travel Diary Timeline</a></li>
+        <li class="nav-item"><a class="nav-link {% if active_tab == 'wishlist' %}active bg-danger{% endif %}" href="?tab=wishlist"><i class="fa-solid fa-heart me-1"></i>Wishlist ({{ wishlist_list|length }})</a></li>
+        <li class="nav-item"><a class="nav-link {% if active_tab == 'photos' %}active bg-primary{% endif %}" href="?tab=photos"><i class="fa-solid fa-images me-1"></i>Travel Photos ({{ photos_list|length }})</a></li>
+        <li class="nav-item"><a class="nav-link {% if active_tab == 'badges' %}active bg-warning text-dark{% endif %}" href="?tab=badges"><i class="fa-solid fa-award me-1"></i>Badges &amp; Milestones</a></li>
+    </ul>
+
+    <!-- TAB 1: VISITED CARDS -->
+    {% if active_tab == 'visited' %}
+        <div class="row g-3">
+            {% for v in visited_list %}
+            <div class="col-md-6">
+                <div class="bg-white rounded-4 p-3 border shadow-sm d-flex gap-3 h-100">
+                    <img src="{{ image_url(v.primary_image) }}" class="rounded-3 flex-shrink-0" style="width:105px; height:105px; object-fit:cover;">
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <a href="{{ url_for('public.destination', slug=v.slug) }}" class="fw-bold font-heritage text-success text-decoration-none">{{ v.name }}</a>
+                            <div class="d-flex gap-1">
+                                <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2" title="Edit memory" onclick='openEditVisit({{ v|tojson }})'><i class="fa-solid fa-pen"></i></button>
+                                <form method="POST" onsubmit="return confirm('Remove this visit record?');">
+                                    {{ csrf_field() }}
+                                    <input type="hidden" name="action" value="delete_visited_entry">
+                                    <input type="hidden" name="visited_id" value="{{ v.id }}">
+                                    <button class="btn btn-sm btn-outline-danger py-0 px-2"><i class="fa-solid fa-trash"></i></button>
+                                </form>
+                            </div>
+                        </div>
+                        <div class="small text-muted">{{ v.district_name }} • {{ format_date(v.visit_date) }} • {{ v.companion_type or 'Solo' }}</div>
+                        <div class="my-1">{{ render_rating_stars(v.rating or 5) }}</div>
+                        {% if v.experience_notes %}<p class="small text-secondary mb-0">{{ v.experience_notes }}</p>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5 bg-white rounded-4 border"><p class="text-muted mb-2">No visited destinations yet.</p><a href="{{ url_for('public.forts') }}" class="btn btn-fe-primary rounded-pill px-4">Explore Forts</a></div>
+            {% endfor %}
+        </div>
+
+    <!-- TAB 2: TRAVEL TIMELINE & PERSONAL DIARY -->
+    {% elif active_tab == 'timeline' %}
+        <div class="bg-white rounded-4 p-4 border shadow-sm">
+            <h5 class="font-heritage fw-bold text-success mb-4"><i class="fa-solid fa-timeline text-warning me-2"></i>Personal Expedition Diary</h5>
+            {% for v in visited_list %}
+            <div class="d-flex gap-3 pb-4 mb-4 {% if not loop.last %}border-bottom{% endif %}">
+                <div class="text-center flex-shrink-0" style="width:90px;">
+                    <div class="badge bg-success w-100 py-2">{{ format_date(v.visit_date, '%b %Y') }}</div>
+                    <div class="small text-muted mt-1">{{ format_date(v.visit_date, '%d') }}</div>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h6 class="font-heritage fw-bold mb-0"><a href="{{ url_for('public.destination', slug=v.slug) }}" class="text-dark text-decoration-none">{{ v.name }}</a></h6>
+                            <div class="small text-muted">{{ v.district_name }} • {{ v.category_name }} • Companion: {{ v.companion_type or 'Solo' }}</div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick='openEditVisit({{ v|tojson }})'><i class="fa-solid fa-pen me-1"></i>Edit</button>
+                    </div>
+                    <div class="my-2">{{ render_rating_stars(v.rating or 5) }}</div>
+                    <p class="small text-secondary mb-0" style="line-height:1.7;">{{ v.experience_notes or 'Recorded expedition memory.' }}</p>
+                </div>
+            </div>
+            {% else %}
+            <p class="text-muted text-center py-4 mb-0">Mark destinations as visited to build your chronological travel diary.</p>
+            {% endfor %}
+        </div>
+
+    <!-- TAB 3: WISHLIST -->
+    {% elif active_tab == 'wishlist' %}
+        <div class="row g-3">
+            {% for w in wishlist_list %}
+            <div class="col-md-6 col-lg-4">
+                <div class="fe-card h-100 d-flex flex-column">
+                    <img src="{{ image_url(w.primary_image) }}" class="fe-card-img" style="height:170px;">
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <h6 class="font-heritage fw-bold">{{ w.name }}</h6>
+                        <div class="small text-muted mb-3">{{ w.district_name }} • {{ w.category_name }}</div>
+                        <div class="d-flex gap-2 mt-auto">
+                            <a href="{{ url_for('public.destination', slug=w.slug) }}" class="btn btn-sm btn-fe-primary flex-grow-1">Details</a>
+                            <form method="POST">
+                                {{ csrf_field() }}
+                                <input type="hidden" name="action" value="remove_wishlist">
+                                <input type="hidden" name="wishlist_id" value="{{ w.wishlist_id }}">
+                                <button class="btn btn-sm btn-outline-danger"><i class="fa-solid fa-trash"></i></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center py-5 bg-white rounded-4 border"><p class="text-muted">Your wishlist is empty.</p></div>
+            {% endfor %}
+        </div>
+
+    <!-- TAB 4: TRAVEL PHOTOS GALLERY -->
+    {% elif active_tab == 'photos' %}
+        <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+            <h6 class="font-heritage fw-bold mb-3">Upload Travel Photo</h6>
+            <form method="POST" enctype="multipart/form-data" class="row g-2 align-items-end">
+                {{ csrf_field() }}
+                <input type="hidden" name="action" value="upload_travel_photo">
+                <div class="col-md-3"><label class="form-label small fw-bold">Destination</label><select name="destination_id" class="form-select form-select-sm" required>{% for d in all_destinations %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}</select></div>
+                <div class="col-md-4"><label class="form-label small fw-bold">Caption</label><input type="text" name="caption" class="form-control form-control-sm" placeholder="Sunrise from Maha Darwaja..."></div>
+                <div class="col-md-3"><label class="form-label small fw-bold">Image</label><input type="file" name="photo" class="form-control form-control-sm" accept="image/*" required></div>
+                <div class="col-md-2 d-grid"><button type="submit" class="btn btn-sm btn-fe-primary">Upload</button></div>
+            </form>
+        </div>
+        <div class="row g-3">
+            {% for p in photos_list %}
+            <div class="col-md-4"><div class="bg-white rounded-4 overflow-hidden border shadow-sm"><img src="{{ image_url(p.image_path) }}" style="width:100%; height:220px; object-fit:cover;"><div class="p-2 small"><strong>{{ p.dest_name }}</strong><div class="text-muted">{{ p.caption }}</div></div></div></div>
+            {% else %}
+            <div class="col-12 text-center py-4 text-muted">No travel photos uploaded yet.</div>
+            {% endfor %}
+        </div>
+
+    <!-- TAB 5: ACHIEVEMENTS WITH PROGRESS BARS -->
+    {% elif active_tab == 'badges' %}
+        <div class="row g-3">
+            {% for a in achievements %}
+            {% set cur_val = forts_conquered if 'fort' in (a.criteria_type or '') else (districts_visited if 'district' in (a.criteria_type or '') else visited_list|length) %}
+            {% set target = a.threshold_value or 1 %}
+            {% set pct = 100 if a.unlocked_at else ([((cur_val / target) * 100)|int, 100]|min) %}
+            <div class="col-md-6 col-lg-4">
+                <div class="bg-white rounded-4 p-4 border shadow-sm text-center h-100 {% if not a.unlocked_at %}opacity-75{% endif %}">
+                    <div class="rounded-circle d-inline-flex align-items-center justify-content-center mb-3 text-white fs-3" style="width:64px; height:64px; background:{{ a.badge_color if a.unlocked_at else '#6b7280' }};">
+                        <i class="fa-solid {{ a.badge_icon }}"></i>
+                    </div>
+                    <h6 class="font-heritage fw-bold mb-1">{{ t_val(a.title_en, a.title_mr) }}</h6>
+                    <p class="small text-muted mb-2">{{ t_val(a.description_en, a.description_mr) }}</p>
+                    <div class="progress mb-2" style="height:8px;">
+                        <div class="progress-bar bg-{{ 'success' if a.unlocked_at else 'warning' }}" style="width:{{ pct }}%;"></div>
+                    </div>
+                    <div class="small text-muted mb-2">{{ cur_val if not a.unlocked_at else target }} / {{ target }} completed</div>
+                    {% if a.unlocked_at %}
+                        <span class="badge bg-success"><i class="fa-solid fa-check me-1"></i>Unlocked {{ format_date(a.unlocked_at) }}</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Locked • {{ a.points }} pts</span>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+</div>
+
+<!-- Edit Visit Memory Modal -->
+<div class="modal fade" id="editVisitModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header"><h5 class="modal-title font-heritage fw-bold">Edit Travel Memory</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form method="POST">
+                {{ csrf_field() }}
+                <input type="hidden" name="action" value="edit_visited_entry">
+                <input type="hidden" name="visited_id" id="editVisitedId">
+                <div class="modal-body">
+                    <div class="mb-2"><label class="form-label small fw-bold">Visit Date</label><input type="date" name="visit_date" id="editVisitDate" class="form-control"></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Rating</label><select name="rating" id="editVisitRating" class="form-select">{% for s in [5,4,3,2,1] %}<option value="{{ s }}">{{ s }} Stars</option>{% endfor %}</select></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Companions</label><select name="companion_type" id="editVisitCompanion" class="form-select"><option>Solo</option><option>Friends</option><option>Family</option><option>Trekking Group</option></select></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Personal Notes</label><textarea name="experience_notes" id="editVisitNotes" class="form-control" rows="3"></textarea></div>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn btn-fe-primary rounded-pill px-4">Save Changes</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function openEditVisit(v) {
+    document.getElementById('editVisitedId').value = v.id;
+    document.getElementById('editVisitDate').value = (v.visit_date || '').slice(0, 10);
+    document.getElementById('editVisitRating').value = v.rating || 5;
+    document.getElementById('editVisitCompanion').value = v.companion_type || 'Solo';
+    document.getElementById('editVisitNotes').value = v.experience_notes || '';
+    new bootstrap.Modal(document.getElementById('editVisitModal')).show();
+}
+</script>
+{% endblock %}

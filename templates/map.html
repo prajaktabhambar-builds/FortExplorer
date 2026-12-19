@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_map') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container-fluid px-lg-4 py-4">
+    <div class="bg-white p-3 rounded-4 shadow-sm border mb-3">
+        <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div>
+                <h4 class="font-heritage mb-1 text-success d-flex align-items-center gap-2">
+                    <i class="fa-solid fa-map-location-dot text-warning"></i>
+                    <span>{{ 'महाराष्ट्र किल्ले व वारसा संवादी नकाशा' if is_marathi else 'Maharashtra Forts & Heritage Map' }}</span>
+                    <span class="badge bg-success-subtle text-success border rounded-pill fs-6 px-3">{{ destinations|length }} Locations</span>
+                </h4>
+                <p class="small text-muted mb-0">Explore 367+ verified forts across all 36 districts, 11 UNESCO sites, and heritage monuments.</p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <select id="mapDistrictSelect" class="form-select form-select-sm rounded-pill" style="min-width:170px;">
+                    <option value="all">All 36 Districts</option>
+                    {% for d in districts %}<option value="{{ d.id }}">{{ t_val(d.name_en, d.name_mr) }}</option>{% endfor %}
+                </select>
+                <input type="text" id="mapSearchInput" class="form-control form-control-sm rounded-pill" style="max-width:200px;" placeholder="Search fort...">
+                <button type="button" id="btnLocateMe" class="btn btn-outline-dark btn-sm rounded-pill px-3"><i class="fa-solid fa-crosshairs me-1 text-primary"></i>Locate Me</button>
+                <a href="{{ url_for('public.forts') }}" class="btn btn-fe-primary btn-sm rounded-pill px-3"><i class="fa-solid fa-shield-halved me-1"></i>Fort Directory</a>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2 mt-3 pt-2 border-top">
+            <button type="button" class="btn btn-sm btn-fe-primary active rounded-pill px-3" data-map-filter="all">All ({{ destinations|length }})</button>
+            <button type="button" class="btn btn-sm btn-outline-warning rounded-pill px-3 fw-bold text-dark border-warning" data-map-filter="unesco"><i class="fa-solid fa-crown text-warning me-1"></i>UNESCO ({{ unesco_count }})</button>
+            <button type="button" class="btn btn-sm btn-outline-danger rounded-pill px-3" data-map-filter="shivaji"><i class="fa-solid fa-flag me-1"></i>Shivaji Forts ({{ shivaji_count }})</button>
+            {% for fc in fort_categories %}
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill px-3" data-map-filter="fc_{{ fc.code }}">
+                    <i class="fa-solid {{ fc.badge_icon }} me-1"></i>{{ fc.traditional_name }}
+                </button>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-lg-9"><div id="fe-map" style="height:680px; border-radius:16px; border:1px solid #e0dbd0;"></div></div>
+        <div class="col-lg-3">
+            <div class="bg-white rounded-4 border p-3 shadow-sm d-flex flex-column" style="height:680px;">
+                <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom">
+                    <h6 class="fw-bold font-heritage mb-0">Locations</h6>
+                    <span id="mapListCounter" class="badge bg-secondary-subtle text-dark rounded-pill">{{ destinations|length }}</span>
+                </div>
+                <div class="overflow-y-auto flex-grow-1 d-flex flex-column gap-2" id="mapDestList">
+                    {% for dest in destinations %}
+                    <div class="p-2 rounded-3 border bg-light map-list-item" data-dest-id="{{ dest.id }}" style="cursor:pointer;" onclick="focusOnMapPoint({{ dest.latitude or 18.5 }}, {{ dest.longitude or 73.8 }})">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ image_url(dest.primary_image) }}" alt="{{ dest.name }}" class="rounded-2 flex-shrink-0" style="width:42px; height:42px; object-fit:cover;">
+                            <div class="overflow-hidden flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div class="text-truncate small fw-bold text-success">{{ t_val(dest.name, dest.name_mr) }}</div>
+                                    {% if dest.is_unesco_site %}<span class="badge bg-warning text-dark" style="font-size:0.6rem;">UNESCO</span>{% endif %}
+                                </div>
+                                <div class="text-muted" style="font-size:0.72rem;"><i class="fa-solid fa-map-pin text-danger me-1"></i>{{ dest.district_name }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="/assets/js/map.js?v={{ APP_VERSION }}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    initFortExplorerMap({{ destinations|tojson }}, 'fe-map', 7);
+});
+function focusOnMapPoint(lat, lng) {
+    if (feMap && !isNaN(lat) && !isNaN(lng)) feMap.flyTo([lat, lng], 13, { duration: 1.2 });
+}
+</script>
+{% endblock %}

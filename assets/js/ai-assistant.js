@@ -238,8 +238,8 @@ class AIHeritageAssistant {
         this.appendMessage('user', text);
         this.showTypingIndicator();
 
-        // AJAX POST to /api/ai-chat.php
-        fetch('api/ai-chat.php', {
+        // AJAX POST to /api/ai-chat
+        fetch('/api/ai-chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -273,7 +273,7 @@ class AIHeritageAssistant {
         if (relatedDest && relatedDest.slug) {
             destHtml = `
                 <div class="mt-2 pt-2 border-top border-secondary border-opacity-25">
-                    <a href="destination.php?slug=${encodeURIComponent(relatedDest.slug)}" class="btn btn-sm btn-fe-outline py-0.5 px-2" style="font-size:0.75rem;">
+                    <a href="/destination?slug=${encodeURIComponent(relatedDest.slug)}" class="btn btn-sm btn-fe-outline py-0.5 px-2" style="font-size:0.75rem;">
                         <i class="fa-solid fa-shield-halved me-1 text-warning"></i>View ${this.escapeHtml(relatedDest.name)} Page
                     </a>
                 </div>

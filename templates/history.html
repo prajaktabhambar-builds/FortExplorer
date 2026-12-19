@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_history') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-5" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container text-center">
+        <span class="badge px-3 py-2 rounded-pill mb-3" style="background:rgba(197,155,39,0.25); border:1px solid #c59b27; color:#f5d77f;">
+            <i class="fa-solid fa-scroll me-2"></i>{{ 'शिवचरित्र आणि ऐतिहासिक कालपट' if is_marathi else 'Chronology of Maratha Sovereignty' }}
+        </span>
+        <h1 class="display-5 font-heritage fw-bold mb-2">{{ 'छत्रपती शिवाजी महाराजांचा ऐतिहासिक कालपट' if is_marathi else 'The Historical Timeline of Chhatrapati Shivaji Maharaj' }}</h1>
+        <p class="text-white-50 mb-0">A verified chronological journey from 1630 at Shivneri Fort to 1674 at Raigad and beyond.</p>
+    </div>
+</div>
+<div class="container py-5">
+    {% if events %}
+    <div class="timeline-container">
+        {% for event in events %}
+        <div class="timeline-item {{ 'left' if loop.index0 % 2 == 0 else 'right' }}">
+            <div class="timeline-node"><i class="fa-solid {{ event.icon_name or 'fa-landmark' }}"></i></div>
+            <div class="timeline-card">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="timeline-year">{{ event.event_year }}</span>
+                    <span class="badge bg-warning text-dark rounded-pill">{{ event.importance_level }}</span>
+                </div>
+                {% if event.date_formatted %}<div class="small text-muted mb-2"><i class="fa-regular fa-calendar-check me-1"></i>{{ event.date_formatted }}</div>{% endif %}
+                <h5 class="fw-bold font-heritage mb-2 text-dark">{{ t_val(event.title_en, event.title_mr) }}</h5>
+                <p class="text-secondary small mb-3" style="line-height:1.7;">{{ t_val(event.description_en, event.description_mr) }}</p>
+                {% if event.dest_slug %}
+                <a href="{{ url_for('public.destination', slug=event.dest_slug) }}" class="btn btn-sm btn-fe-outline">
+                    <i class="fa-solid fa-shield-halved me-1 text-warning"></i>Explore {{ t_val(event.dest_name, event.dest_name_mr) }}
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="text-center text-muted py-5">No timeline events found.</p>
+    {% endif %}
+</div>
+{% endblock %}

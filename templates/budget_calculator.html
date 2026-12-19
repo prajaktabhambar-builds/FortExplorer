@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% block title %}Trip Budget Calculator - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-4" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container">
+        <h2 class="font-heritage fw-bold mb-1"><i class="fa-solid fa-calculator text-warning me-2"></i>Interactive Trip Budget Calculator</h2>
+        <p class="text-white-50 mb-0 small">Plan your Sahyadri expedition expenses: fuel, MSRTC bus, cab, homestays, meals &amp; official entry fees.</p>
+    </div>
+</div>
+<div class="container py-4">
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <label class="form-label small fw-bold">Select Destination (Auto-fills distance)</label>
+                        <select id="budgetDestSelect" class="form-select">
+                            <option value="">Custom Distance</option>
+                            {% for d in destinations %}
+                                <option value="{{ d.id }}" data-pune="{{ d.distance_from_pune_km or 80 }}" data-fee="{{ d.entry_fees or '' }}">{{ d.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-5">
+                        <label class="form-label small fw-bold">Trip Duration (Days)</label>
+                        <input type="number" id="inpDays" class="form-control" min="1" max="10" value="1">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Travelers: <span id="lblTravelers" class="text-success">4</span></label>
+                        <input type="range" id="rngTravelers" min="1" max="15" value="4" class="form-range">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Round-Trip Distance (km)</label>
+                        <input type="number" id="inpDist" class="form-control" value="160">
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label small fw-bold d-block">Mode of Travel</label>
+                        <div class="btn-group w-100 flex-wrap" role="group">
+                            <input type="radio" class="btn-check" name="transportMode" id="transCar" value="car" checked>
+                            <label class="btn btn-outline-success btn-sm" for="transCar"><i class="fa-solid fa-car me-1"></i>Car</label>
+                            <input type="radio" class="btn-check" name="transportMode" id="transBike" value="bike">
+                            <label class="btn btn-outline-success btn-sm" for="transBike"><i class="fa-solid fa-motorcycle me-1"></i>Bike</label>
+                            <input type="radio" class="btn-check" name="transportMode" id="transBus" value="bus">
+                            <label class="btn btn-outline-success btn-sm" for="transBus"><i class="fa-solid fa-bus me-1"></i>MSRTC Bus</label>
+                            <input type="radio" class="btn-check" name="transportMode" id="transCab" value="cab">
+                            <label class="btn btn-outline-success btn-sm" for="transCab"><i class="fa-solid fa-taxi me-1"></i>Hired Cab</label>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label small fw-bold">Night Stay / Accommodation</label>
+                        <select class="form-select" id="budgetStaySelect">
+                            <option value="0" selected>Day Trip / No Overnight Stay (₹0)</option>
+                            <option value="600">Village Homestay / Dorm (~₹600 / person / night)</option>
+                            <option value="1200">Standard Lodge / Tent (~₹1200 / person / night)</option>
+                            <option value="2500">Hill Resort (~₹2500 / person / night)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">Food / person / day (₹)</label><input type="number" id="inpFood" class="form-control" value="400"></div>
+                    <div class="col-md-3"><label class="form-label small fw-bold">Entry / person (₹)</label><input type="number" id="inpTicket" class="form-control" value="0"></div>
+                    <div class="col-12"><label class="form-label small fw-bold">Guide / Ropeway / Other (₹ total)</label><input type="number" id="inpOther" class="form-control" value="0"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="bg-white rounded-4 p-4 border border-warning shadow-sm">
+                <div class="text-center mb-3">
+                    <div class="small text-muted">Estimated Total Group Cost</div>
+                    <div class="display-5 fw-bold text-success font-heritage my-1" id="outTotal">₹0</div>
+                    <div class="small text-muted">Per Person: <strong class="fs-4 text-danger font-heritage" id="outPerPerson">₹0</strong></div>
+                </div>
+                <hr>
+                <ul class="list-unstyled small d-flex flex-column gap-2 mb-3">
+                    <li class="d-flex justify-content-between"><span><i class="fa-solid fa-gas-pump text-warning me-2"></i>Transport &amp; Fuel:</span><strong id="costTransport">₹0</strong></li>
+                    <li class="d-flex justify-content-between"><span><i class="fa-solid fa-bed text-primary me-2"></i>Accommodation:</span><strong id="costStay">₹0</strong></li>
+                    <li class="d-flex justify-content-between"><span><i class="fa-solid fa-utensils text-success me-2"></i>Meals &amp; Water:</span><strong id="costFood">₹0</strong></li>
+                    <li class="d-flex justify-content-between"><span><i class="fa-solid fa-ticket text-danger me-2"></i>Entry Tickets:</span><strong id="costTicket">₹0</strong></li>
+                    <li class="d-flex justify-content-between"><span><i class="fa-solid fa-ellipsis text-secondary me-2"></i>Other / Guide:</span><strong id="costOther">₹0</strong></li>
+                </ul>
+                <div class="small text-muted bg-light p-2 rounded-3">
+                    *Fuel (~₹105/L petrol), MSRTC tariff (~₹1.85/km), cab (~₹15/km) and homestays are real-world estimates. Verify official ASI/ropeway ticket fees on destination pages.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function calcBudget() {
+    const n = +document.getElementById('rngTravelers').value;
+    const days = Math.max(1, +document.getElementById('inpDays').value || 1);
+    const roundKm = +document.getElementById('inpDist').value || 0;
+    document.getElementById('lblTravelers').innerText = n;
+
+    const mode = document.querySelector('input[name="transportMode"]:checked')?.value || 'car';
+    const fuelPrice = 105;
+    let transport = 0;
+    if (mode === 'car') {
+        const cars = Math.ceil(n / 5);
+        transport = ((roundKm / 14) * fuelPrice + 250) * cars;
+    } else if (mode === 'bike') {
+        const bikes = Math.ceil(n / 2);
+        transport = (roundKm / 40) * fuelPrice * bikes;
+    } else if (mode === 'bus') {
+        transport = (roundKm * 1.85) * n;
+    } else if (mode === 'cab') {
+        const cabs = Math.ceil(n / 4);
+        transport = (roundKm * 15) * cabs;
+    }
+
+    const stayRate = +document.getElementById('budgetStaySelect').value || 0;
+    const stay = days > 1 ? stayRate * (days - 1) * n : 0;
+    const food = (+document.getElementById('inpFood').value || 0) * n * days;
+    const ticket = (+document.getElementById('inpTicket').value || 0) * n;
+    const other = +document.getElementById('inpOther').value || 0;
+    const total = transport + stay + food + ticket + other;
+
+    document.getElementById('costTransport').innerText = '₹' + Math.round(transport).toLocaleString('en-IN');
+    document.getElementById('costStay').innerText = '₹' + Math.round(stay).toLocaleString('en-IN');
+    document.getElementById('costFood').innerText = '₹' + Math.round(food).toLocaleString('en-IN');
+    document.getElementById('costTicket').innerText = '₹' + Math.round(ticket).toLocaleString('en-IN');
+    document.getElementById('costOther').innerText = '₹' + Math.round(other).toLocaleString('en-IN');
+    document.getElementById('outTotal').innerText = '₹' + Math.round(total).toLocaleString('en-IN');
+    document.getElementById('outPerPerson').innerText = '₹' + Math.round(total / n).toLocaleString('en-IN');
+}
+document.getElementById('budgetDestSelect').addEventListener('change', (e) => {
+    const opt = e.target.selectedOptions[0];
+    if (opt && opt.dataset.pune) {
+        document.getElementById('inpDist').value = (+opt.dataset.pune) * 2;
+        const m = (opt.dataset.fee || '').match(/(\d+)/);
+        document.getElementById('inpTicket').value = m ? +m[1] : 0;
+    }
+    calcBudget();
+});
+document.querySelectorAll('#rngTravelers,#inpDays,#inpDist,#budgetStaySelect,#inpFood,#inpTicket,#inpOther,input[name="transportMode"]').forEach(el => {
+    el.addEventListener('input', calcBudget);
+    el.addEventListener('change', calcBudget);
+});
+calcBudget();
+</script>
+{% endblock %}

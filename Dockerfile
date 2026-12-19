@@ -1,29 +1,16 @@
-FROM php:8.2-apache
+FROM python:3.12-slim
 
-# Install MariaDB server and required PHP extensions
-RUN apt-get update && apt-get install -y \
-    mariadb-server \
-    libpng-dev \
-    libjpeg-dev \
-    libfreetype6-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install gd pdo pdo_mysql \
-    && a2enmod rewrite \
-    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
 
-# Set Apache DocumentRoot and permissions
-WORKDIR /var/www/html
-COPY . /var/www/html/
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
-# Ensure upload directory exists and is writable
-RUN mkdir -p /var/www/html/assets/images/uploads \
-    && chown -R www-data:www-data /var/www/html \
-    && chmod -R 775 /var/www/html/assets/images/uploads
+COPY . .
 
-# Configure Entrypoint
-COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
-RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+# Pre-build SQLite database from production SQL dump if missing
+RUN mkdir -p /app/data /app/assets/images/uploads \
+    && python -m fortexplorer.migrate_sql
 
-EXPOSE 80
+EXPOSE 8000
 
-ENTRYPOINT ["docker-entrypoint.sh"]
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8000} --workers 2 app:app"]

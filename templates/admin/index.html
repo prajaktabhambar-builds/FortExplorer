@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Dashboard - Fort Explorer{% endblock %}
+{% block header_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="admin-card mb-4 border-start border-4 border-warning bg-light">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-warning text-dark d-flex align-items-center justify-content-center" style="width:48px; height:48px; font-size:1.4rem;"><i class="fa-solid fa-shield-halved"></i></div>
+            <div>
+                <h5 class="fw-bold font-heritage mb-0">Maharashtra Fort Directory Master Database</h5>
+                <span class="text-muted small">36-district verified archival coverage running on Python Flask + SQLite</span>
+            </div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.forts') }}" class="btn btn-sm btn-success"><i class="fa-solid fa-list-check me-1"></i>Manage {{ stats.forts }} Forts</a>
+            <a href="{{ url_for('admin.fort_import_export') }}" class="btn btn-sm btn-outline-dark"><i class="fa-solid fa-file-csv me-1 text-success"></i>CSV Tools</a>
+            <a href="{{ url_for('admin.fort_form') }}" class="btn btn-sm btn-warning"><i class="fa-solid fa-plus me-1"></i>Add Fort</a>
+        </div>
+    </div>
+    <div class="row g-2 mt-3 pt-2 border-top text-center">
+        <div class="col-sm-3 col-6"><div class="fw-bold fs-5 text-success">{{ stats.forts }}</div><div class="text-muted small">Documented Forts</div></div>
+        <div class="col-sm-3 col-6"><div class="fw-bold fs-5 text-warning">{{ stats.unesco }}</div><div class="text-muted small">UNESCO Serial Sites</div></div>
+        <div class="col-sm-3 col-6"><div class="fw-bold fs-5 text-danger">{{ stats.districts_with_forts }} / 36</div><div class="text-muted small">Districts Represented</div></div>
+        <div class="col-sm-3 col-6"><div class="fw-bold fs-5 text-primary">{{ stats.destinations }}</div><div class="text-muted small">Total Destinations</div></div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#163820;"><i class="fa-solid fa-mountain-sun"></i></div><div><div class="admin-stat-number">{{ stats.destinations }}</div><div class="admin-stat-label">Destinations</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#0284c7;"><i class="fa-solid fa-users"></i></div><div><div class="admin-stat-number">{{ stats.users }}</div><div class="admin-stat-label">Explorers</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#c59b27;"><i class="fa-solid fa-comments"></i></div><div><div class="admin-stat-number">{{ stats.reviews }}</div><div class="admin-stat-label">Reviews</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card"><div class="admin-stat-icon" style="background:#8b2616;"><i class="fa-solid fa-shoe-prints"></i></div><div><div class="admin-stat-number">{{ stats.visited }}</div><div class="admin-stat-label">Visited Records</div></div></div></div>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="admin-card">
+            <h6 class="fw-bold font-heritage mb-3 border-bottom pb-2">Recent Visitor Reviews</h6>
+            <div class="table-responsive">
+                <table class="table admin-table small align-middle">
+                    <thead><tr><th>Destination</th><th>Explorer</th><th>Rating</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for r in recent_reviews %}
+                        <tr><td class="fw-semibold">{{ r.destination_name }}</td><td>{{ r.user_name }}</td><td>{{ r.rating }}/5</td><td><span class="badge bg-success-subtle text-success">{{ r.status }}</span></td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="admin-card">
+            <h6 class="fw-bold font-heritage mb-3 border-bottom pb-2">Recent Users</h6>
+            <div class="table-responsive">
+                <table class="table admin-table small align-middle">
+                    <thead><tr><th>Name</th><th>Role</th><th>District</th></tr></thead>
+                    <tbody>
+                        {% for u in recent_users %}
+                        <tr><td class="fw-semibold">{{ u.name }}</td><td><span class="badge bg-{{ 'warning text-dark' if u.role == 'admin' else 'secondary' }}">{{ u.role }}</span></td><td>{{ u.home_district or '—' }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit Fort' if fort else 'Add Fort' }} - Admin{% endblock %}
+{% block header_title %}{{ 'Edit Fort: ' ~ fort.name if fort else 'Add New Maharashtra Fort' }}{% endblock %}
+{% block content %}
+<form method="POST" enctype="multipart/form-data">
+    {{ csrf_field() }}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="admin-card mb-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">1. Nomenclature &amp; Location</h6>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Fort Name (EN) *</label><input type="text" name="name" class="form-control" required value="{{ fort.name if fort else '' }}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">किल्ल्याचे नाव (MR) *</label><input type="text" name="name_mr" class="form-control" required value="{{ fort.name_mr if fort else '' }}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Alternate Names</label><input type="text" name="alternate_names" class="form-control" value="{{ fort.alternate_names if fort else '' }}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">URL Slug</label><input type="text" name="slug" class="form-control" value="{{ fort.slug if fort else '' }}" placeholder="auto-generated"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">District *</label><select name="district_id" class="form-select" required>{% for d in districts %}<option value="{{ d.id }}" {% if fort and fort.district_id == d.id %}selected{% endif %}>{{ d.name_en }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Taluka</label><input type="text" name="taluka" class="form-control" value="{{ fort.taluka if fort else '' }}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Base Village</label><input type="text" name="village" class="form-control" value="{{ fort.village if fort else '' }}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Latitude</label><input type="number" step="0.0000001" name="latitude" class="form-control" value="{{ fort.latitude if fort else '' }}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Longitude</label><input type="number" step="0.0000001" name="longitude" class="form-control" value="{{ fort.longitude if fort else '' }}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Altitude (m)</label><input type="number" name="altitude_meters" class="form-control" value="{{ fort.altitude_meters if fort else '' }}"></div>
+                </div>
+            </div>
+            <div class="admin-card mb-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">2. History, Architecture &amp; Shivaji Connection</h6>
+                <div class="row g-3">
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Historical Period</label><input type="text" name="historical_period" class="form-control" value="{{ fort.historical_period if fort else '' }}"></div>
+                    <div class="col-md-6"><label class="form-label small fw-semibold">Dynasties / Rulers</label><input type="text" name="dynasties_rulers" class="form-control" value="{{ fort.dynasties_rulers if fort else '' }}"></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">Historical Background (EN)</label><textarea name="historical_background" class="form-control" rows="3">{{ fort.historical_background if fort else '' }}</textarea></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">Historical Background (MR)</label><textarea name="historical_background_mr" class="form-control" rows="3">{{ fort.historical_background_mr if fort else '' }}</textarea></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">Shivaji Maharaj Connection (EN)</label><textarea name="shivaji_connection" class="form-control" rows="2">{{ fort.shivaji_connection if fort else '' }}</textarea></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">Key Structures</label><textarea name="key_structures" class="form-control" rows="2">{{ fort.key_structures if fort else '' }}</textarea></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">Water Sources</label><input type="text" name="water_sources" class="form-control" value="{{ fort.water_sources if fort else '' }}"></div>
+                </div>
+            </div>
+            <div class="admin-card">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">3. Trek &amp; Access</h6>
+                <div class="row g-3">
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Difficulty</label><select name="trekking_difficulty" class="form-select">{% for lv in ['Easy','Moderate','Challenging','Difficult'] %}<option {% if fort and fort.trekking_difficulty == lv %}selected{% endif %}>{{ lv }}</option>{% endfor %}</select></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Duration (hrs)</label><input type="number" step="0.5" name="trek_duration_hours" class="form-control" value="{{ fort.trek_duration_hours if fort else 2.5 }}"></div>
+                    <div class="col-md-4"><label class="form-label small fw-semibold">Best Season</label><input type="text" name="best_season" class="form-control" value="{{ fort.best_season if fort else 'October to February' }}"></div>
+                    <div class="col-12"><label class="form-label small fw-semibold">How to Reach</label><textarea name="how_to_reach" class="form-control" rows="2">{{ fort.how_to_reach if fort else '' }}</textarea></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="admin-card mb-4">
+                <h6 class="fw-bold border-bottom pb-2 mb-3">Classification &amp; Flags</h6>
+                <div class="mb-3"><label class="form-label small fw-semibold">Category</label><select name="category_id" class="form-select">{% for c in categories %}<option value="{{ c.id }}" {% if fort and fort.category_id == c.id %}selected{% endif %}>{{ c.traditional_name }} ({{ c.name_en }})</option>{% endfor %}</select></div>
+                <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" name="is_shivaji_fort" value="1" {% if fort and fort.is_shivaji_fort %}checked{% endif %}><label class="form-check-label small fw-bold text-danger">Shivaji Maharaj Fort</label></div>
+                <div class="form-check form-switch mb-3"><input class="form-check-input" type="checkbox" name="is_unesco_site" value="1" {% if fort and fort.is_unesco_site %}checked{% endif %}><label class="form-check-label small fw-bold text-warning">UNESCO Nominated Component</label></div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Verification Status</label><select name="verification_status" class="form-select">{% for s in ['verified','pending_verification','needs_correction','unverified'] %}<option value="{{ s }}" {% if fort and fort.verification_status == s %}selected{% endif %}>{{ s.replace('_',' ').title() }}</option>{% endfor %}</select></div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Reference Sources</label><textarea name="reference_sources" class="form-control" rows="2">{{ fort.reference_sources if fort else '' }}</textarea></div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Image URL</label><input type="text" name="primary_image_url" class="form-control form-control-sm" value="{{ fort.primary_image if fort else '' }}"></div>
+                <div class="mb-3"><label class="form-label small fw-semibold">Or Upload Image</label><input type="file" name="primary_image_file" class="form-control form-control-sm" accept="image/*"></div>
+                <button type="submit" class="btn btn-success w-100 fw-bold">{{ 'Update Fort Record' if fort else 'Save & Publish Fort' }}</button>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}

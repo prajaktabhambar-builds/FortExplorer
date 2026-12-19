@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- 1. HERO SECTION -->
+<header class="fe-hero">
+    <div class="container">
+        <span class="fe-hero-emblem">
+            <i class="fa-solid fa-crown text-warning me-1"></i>{{ 'महाराष्ट्र पर्यटन व ऐतिहासिक वारसा' if is_marathi else 'Maharashtra Tourism & Heritage' }}
+        </span>
+        <h1 class="fe-hero-title">{{ 'किल्ले आणि निसर्गाची भव्य सफर' if is_marathi else 'FORT EXPLORER' }}</h1>
+        <p class="fe-hero-tagline">{{ __('site_tagline') }}</p>
+
+        <!-- Search Bar -->
+        <form action="{{ url_for('public.explore') }}" method="GET" class="fe-hero-searchbox">
+            <i class="fa-solid fa-magnifying-glass text-muted ms-3 fs-5"></i>
+            <input type="text" name="q" placeholder="{{ __('search_placeholder') }}" aria-label="Search" required>
+            <button type="submit" class="btn btn-fe-primary">
+                <i class="fa-solid fa-compass me-1"></i>{{ __('btn_search') }}
+            </button>
+        </form>
+
+        <!-- Quick Filter Pills -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mt-4">
+            <a href="{{ url_for('public.forts', unesco=1) }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(197,155,39,0.28); border:1px solid #c59b27; color:#fff;">
+                <i class="fa-solid fa-crown text-warning me-1"></i>UNESCO Maratha Landscapes (11)
+            </a>
+            <a href="{{ url_for('public.forts', category='hill_fort') }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.35); color:#fff;">
+                <i class="fa-solid fa-mountain me-1"></i>Hill Forts (Giridurg)
+            </a>
+            <a href="{{ url_for('public.forts', category='sea_fort') }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.35); color:#fff;">
+                <i class="fa-solid fa-water me-1"></i>Sea Forts (Jaldurg)
+            </a>
+            <a href="{{ url_for('public.explore', cat='waterfalls') }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.35); color:#fff;">
+                <i class="fa-solid fa-droplet me-1"></i>Waterfalls
+            </a>
+            <a href="{{ url_for('public.explore', cat='hill-stations') }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.35); color:#fff;">
+                <i class="fa-solid fa-tree me-1"></i>Hill Stations
+            </a>
+            <a href="{{ url_for('public.explore', cat='temples') }}" class="badge rounded-pill text-decoration-none px-3 py-2" style="background:rgba(255,255,255,0.14); border:1px solid rgba(255,255,255,0.35); color:#fff;">
+                <i class="fa-solid fa-gopuram me-1"></i>Temples
+            </a>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-center gap-3 mt-4">
+            <a href="{{ url_for('public.forts') }}" class="btn btn-warning fw-bold rounded-pill px-4 py-2 text-dark">
+                <i class="fa-solid fa-shield-halved me-2"></i>{{ 'सर्व ' ~ stats.forts ~ '+ किल्ले पहा' if is_marathi else 'Explore ' ~ stats.forts ~ '+ Forts' }}
+            </a>
+            <a href="{{ url_for('public.map_view') }}" class="btn btn-outline-light rounded-pill px-4 py-2">
+                <i class="fa-solid fa-map-location-dot me-2"></i>{{ __('nav_map') }}
+            </a>
+            <a href="{{ url_for('public.trip_planner') }}" class="btn btn-outline-light rounded-pill px-4 py-2">
+                <i class="fa-solid fa-route me-2"></i>{{ __('btn_plan_trip') }}
+            </a>
+        </div>
+    </div>
+</header>
+
+<!-- 2. LIVE DATABASE STATISTICS COUNTERS -->
+<section class="py-4" style="background:#163820; color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container">
+        <div class="row g-3 text-center">
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.forts }}</div><div class="small text-white-50">{{ __('stat_forts') }}</div></div>
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.destinations }}</div><div class="small text-white-50">{{ __('stat_destinations') }}</div></div>
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.districts }}</div><div class="small text-white-50">{{ __('stat_districts') }}</div></div>
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.unesco }}</div><div class="small text-white-50">UNESCO Serial Sites</div></div>
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.users }}</div><div class="small text-white-50">{{ __('stat_explorers') }}</div></div>
+            <div class="col-6 col-md-4 col-lg"><div class="fw-bold fs-2 text-warning font-heritage">{{ stats.reviews }}</div><div class="small text-white-50">{{ __('stat_reviews') }}</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- 3. FEATURED SHIVAJI MAHARAJ FORTS -->
+<section class="container py-5">
+    <div class="d-flex flex-wrap align-items-end justify-content-between mb-4 gap-2">
+        <div>
+            <span class="badge bg-danger-subtle text-danger mb-2 px-3 py-1 rounded-pill"><i class="fa-solid fa-crown me-1"></i>Swarajya Heritage</span>
+            <h2 class="font-heritage fw-bold text-success mb-1">{{ __('section_featured_forts') }}</h2>
+            <p class="text-muted mb-0">{{ __('section_featured_forts_sub') }}</p>
+        </div>
+        <a href="{{ url_for('public.forts') }}" class="btn btn-fe-outline rounded-pill px-4">
+            {{ 'सर्व किल्ले पहा' if is_marathi else 'View All Forts' }} <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <div class="row g-4">
+        {% for dest in featured_forts %}
+        <div class="col-md-6 col-lg-4">
+            <div class="fe-card h-100 d-flex flex-column">
+                <div class="position-relative">
+                    <img src="{{ image_url(dest.primary_image) }}" alt="{{ dest.name }}" class="fe-card-img" loading="lazy">
+                    <div class="position-absolute top-0 start-0 m-2 d-flex flex-wrap gap-1">
+                        {% if dest.is_unesco_site %}<span class="badge bg-warning text-dark shadow-sm"><i class="fa-solid fa-crown me-1"></i>UNESCO</span>{% endif %}
+                        <span class="badge bg-danger shadow-sm"><i class="fa-solid fa-flag me-1"></i>Fort</span>
+                    </div>
+                    <button type="button"
+                            class="btn btn-light btn-sm rounded-circle position-absolute top-0 end-0 m-2 shadow-sm btn-wishlist-toggle {% if dest.id in wishlist_ids %}active text-danger{% endif %}"
+                            data-dest-id="{{ dest.id }}" title="Save to Wishlist">
+                        <i class="fa-{{ 'solid' if dest.id in wishlist_ids else 'regular' }} fa-heart"></i>
+                    </button>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex align-items-center justify-content-between mb-1">
+                        <span class="small text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i>{{ t_val(dest.district_name, dest.district_name_mr) }}</span>
+                        {{ get_difficulty_badge(dest.difficulty_level) }}
+                    </div>
+                    <h5 class="font-heritage fw-bold text-dark mb-1">{{ t_val(dest.name, dest.name_mr) }}</h5>
+                    <p class="small text-secondary flex-grow-1 mb-3">{{ (t_val(dest.short_description, dest.short_description_mr) or '')[:120] }}...</p>
+                    <div class="d-flex align-items-center justify-content-between pt-2 border-top">
+                        {{ render_rating_stars(dest.avg_rating) }}
+                        <a href="{{ url_for('public.destination', slug=dest.slug) }}" class="btn btn-sm btn-fe-primary rounded-pill px-3">{{ __('btn_view_details') }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- 4. HISTORICAL HERITAGE SPOTLIGHT -->
+<section class="py-5" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff;">
+    <div class="container">
+        <div class="row align-items-center g-4 mb-4">
+            <div class="col-lg-7">
+                <span class="badge bg-warning text-dark rounded-pill px-3 py-1 mb-2"><i class="fa-solid fa-scroll me-1"></i>Historical Heritage Spotlight</span>
+                <h2 class="font-heritage fw-bold mb-2">{{ 'हिंदवी स्वराज्याचा गौरवशाली वारसा' if is_marathi else 'The Sovereign Legacy of Hindavi Swarajya' }}</h2>
+                <p class="text-white-50 mb-3" style="line-height:1.8;">
+                    {{ 'सह्याद्रीच्या अभेद्य कड्यांपासून अरबी समुद्रातील जलदुर्गांपर्यंत, छत्रपती शिवाजी महाराजांनी उभारलेली दुर्गव्यवस्था ही जागतिक स्थापत्य व युद्धकलेचा सर्वोच्च नमुना आहे.' if is_marathi else 'From impregnable Sahyadri hill citadels to maritime sea forts guarding the Konkan coast, Chhatrapati Shivaji Maharaj engineered one of history\'s most brilliant defensive networks — culminating in the UNESCO-listed Maratha Military Landscapes.' }}
+                </p>
+                <div class="d-flex flex-wrap gap-2">
+                    <a href="{{ url_for('public.history') }}" class="btn btn-warning rounded-pill px-4 fw-bold text-dark"><i class="fa-solid fa-scroll me-1"></i>Explore Full Timeline</a>
+                    <a href="{{ url_for('public.forts', unesco=1) }}" class="btn btn-outline-light rounded-pill px-4"><i class="fa-solid fa-crown me-1"></i>11 UNESCO Sites</a>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="p-4 rounded-4" style="background:rgba(0,0,0,0.28); border:1px solid rgba(197,155,39,0.4);">
+                    <h6 class="font-heritage text-warning mb-3"><i class="fa-solid fa-landmark me-2"></i>Verified Milestones</h6>
+                    {% for ev in recent_events %}
+                    <div class="d-flex gap-3 py-2 {% if not loop.last %}border-bottom border-white border-opacity-10{% endif %}">
+                        <span class="fw-bold text-warning" style="min-width:48px;">{{ ev.event_year }}</span>
+                        <span class="small text-white-50">{{ t_val(ev.title_en, ev.title_mr) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- 5. POPULAR TOURIST DESTINATIONS -->
+{% if popular_destinations %}
+<section class="py-5" style="background: rgba(245, 239, 230, 0.7);">
+    <div class="container">
+        <div class="d-flex flex-wrap align-items-end justify-content-between mb-4 gap-2">
+            <div>
+                <h2 class="font-heritage fw-bold text-success mb-1">{{ __('section_popular_destinations') }}</h2>
+                <p class="text-muted mb-0">{{ __('section_popular_destinations_sub') }}</p>
+            </div>
+            <a href="{{ url_for('public.explore') }}" class="btn btn-fe-outline rounded-pill px-4">{{ __('btn_explore') }}</a>
+        </div>
+        <div class="row g-4">
+            {% for dest in popular_destinations %}
+            <div class="col-md-6 col-lg-3">
+                <div class="fe-card h-100 d-flex flex-column">
+                    <img src="{{ image_url(dest.primary_image) }}" alt="{{ dest.name }}" class="fe-card-img" style="height:180px;" loading="lazy">
+                    <div class="p-3 d-flex flex-column flex-grow-1">
+                        <span class="badge bg-success-subtle text-success mb-2 align-self-start">{{ t_val(dest.category_name, dest.category_name_mr) }}</span>
+                        <h6 class="font-heritage fw-bold text-dark mb-1">{{ t_val(dest.name, dest.name_mr) }}</h6>
+                        <div class="small text-muted mb-2"><i class="fa-solid fa-location-dot text-danger me-1"></i>{{ t_val(dest.district_name, dest.district_name_mr) }}</div>
+                        <a href="{{ url_for('public.destination', slug=dest.slug) }}" class="btn btn-sm btn-fe-primary rounded-pill mt-auto">{{ __('btn_view_details') }}</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- 6. WHY EXPLORE WITH FORT EXPLORER -->
+<section class="container py-5">
+    <div class="text-center mb-5">
+        <h2 class="font-heritage fw-bold text-success">{{ __('section_why_explore') }}</h2>
+        <p class="text-muted">{{ 'महाराष्ट्रातील ऐतिहासिक वारसा जपण्यासाठी तयार केलेले आधुनिक डिजिटल व्यासपीठ.' if is_marathi else 'Everything you need to discover, plan, and preserve your Maharashtra heritage journeys.' }}</p>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3"><div class="bg-white rounded-4 p-4 border shadow-sm h-100 text-center"><div class="fs-2 text-warning mb-3"><i class="fa-solid fa-shield-halved"></i></div><h6 class="font-heritage fw-bold">{{ stats.forts }}+ Verified Forts</h6><p class="small text-muted mb-0">Documented across all 36 districts with ASI &amp; State Gazetteer citations.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="bg-white rounded-4 p-4 border shadow-sm h-100 text-center"><div class="fs-2 text-success mb-3"><i class="fa-solid fa-route"></i></div><h6 class="font-heritage fw-bold">Smart Route Planner</h6><p class="small text-muted mb-0">TSP multi-stop optimization, distance estimation &amp; shareable WhatsApp links.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="bg-white rounded-4 p-4 border shadow-sm h-100 text-center"><div class="fs-2 text-danger mb-3"><i class="fa-solid fa-robot"></i></div><h6 class="font-heritage fw-bold">AI Heritage Assistant</h6><p class="small text-muted mb-0">Trilingual chatbot (EN / मराठी / हिंदी) with voice input &amp; spoken replies.</p></div></div>
+        <div class="col-md-6 col-lg-3"><div class="bg-white rounded-4 p-4 border shadow-sm h-100 text-center"><div class="fs-2 text-primary mb-3"><i class="fa-solid fa-award"></i></div><h6 class="font-heritage fw-bold">Travel Diary &amp; Badges</h6><p class="small text-muted mb-0">Log visited forts, upload photos, print certificates &amp; earn badges.</p></div></div>
+    </div>
+</section>
+
+<!-- 7. COMMUNITY TESTIMONIALS -->
+<section class="py-5" style="background: rgba(245, 239, 230, 0.65); border-top:1px solid #e0dbd0;">
+    <div class="container">
+        <div class="text-center mb-4">
+            <h2 class="font-heritage fw-bold text-success">{{ 'दुर्गप्रेमींचे अनुभव' if is_marathi else 'Voices from the Explorer Community' }}</h2>
+            <p class="text-muted small mb-0">Real stories from trekkers, historians, and travelers exploring Maharashtra.</p>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 p-4 border shadow-sm h-100">
+                    <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="small text-secondary fst-italic">"The Marathi audio guide and historical citations at Raigad Fort made our trek truly unforgettable. Respectful and historically accurate!"</p>
+                    <div class="fw-bold small text-success">— Tanmay Patil, Pune</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 p-4 border shadow-sm h-100">
+                    <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i></div>
+                    <p class="small text-secondary fst-italic">"Planned a 3-day Rajgad–Torna–Sinhagad circuit with the Route Planner and Budget Calculator. Saved hours of guesswork."</p>
+                    <div class="fw-bold small text-success">— Pooja Deshmukh, Satara</div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="bg-white rounded-4 p-4 border shadow-sm h-100">
+                    <div class="text-warning mb-2"><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star-half-stroke"></i></div>
+                    <p class="small text-secondary fst-italic">"Having all 367 forts across 36 districts on one interactive map with UNESCO badges is a dream come true for Sahyadri trekkers."</p>
+                    <div class="fw-bold small text-success">— Rohan Kulkarni, Nashik</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

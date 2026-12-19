@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Admin Dashboard - Fort Explorer{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="/assets/css/admin.css?v={{ APP_VERSION }}">
+</head>
+<body class="admin-body">
+<div class="admin-wrapper">
+    <aside class="admin-sidebar">
+        <div class="admin-brand">
+            <i class="fa-solid fa-shield-halved text-warning fs-4"></i>
+            <div><h4>FORT EXPLORER</h4><span class="small text-white-50" style="font-size:0.75rem;">Python Admin Panel</span></div>
+        </div>
+        <ul class="admin-menu">
+            <li class="admin-menu-heading">Main Overview</li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.index') }}" class="admin-menu-link {% if active_endpoint == 'admin.index' %}active{% endif %}"><i class="fa-solid fa-gauge-high"></i> Dashboard</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.analytics') }}" class="admin-menu-link {% if active_endpoint == 'admin.analytics' %}active{% endif %}"><i class="fa-solid fa-chart-pie text-warning"></i> Advanced Analytics</a></li>
+
+            <li class="admin-menu-heading">Fort Directory (350+)</li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.forts') }}" class="admin-menu-link {% if active_endpoint == 'admin.forts' %}active{% endif %}"><i class="fa-solid fa-shield-halved text-warning"></i> Maharashtra Forts</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.fort_form') }}" class="admin-menu-link {% if active_endpoint == 'admin.fort_form' %}active{% endif %}"><i class="fa-solid fa-plus-circle"></i> Add New Fort</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.fort_import_export') }}" class="admin-menu-link {% if active_endpoint == 'admin.fort_import_export' %}active{% endif %}"><i class="fa-solid fa-file-csv text-info"></i> Fort Import / Export</a></li>
+
+            <li class="admin-menu-heading">Content Management</li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.destinations') }}" class="admin-menu-link {% if active_endpoint in ('admin.destinations', 'admin.destination_form') %}active{% endif %}"><i class="fa-solid fa-mountain-sun"></i> Destinations</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.categories') }}" class="admin-menu-link {% if active_endpoint == 'admin.categories' %}active{% endif %}"><i class="fa-solid fa-tags"></i> Categories</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.districts') }}" class="admin-menu-link {% if active_endpoint == 'admin.districts' %}active{% endif %}"><i class="fa-solid fa-map-location-dot"></i> Districts</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.historical_events') }}" class="admin-menu-link {% if active_endpoint == 'admin.historical_events' %}active{% endif %}"><i class="fa-solid fa-scroll"></i> Timeline Events</a></li>
+
+            <li class="admin-menu-heading">Community &amp; Moderation</li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.community') }}" class="admin-menu-link {% if active_endpoint == 'admin.community' %}active{% endif %}"><i class="fa-solid fa-users-gear text-info"></i> Community Stories</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.reviews') }}" class="admin-menu-link {% if active_endpoint == 'admin.reviews' %}active{% endif %}"><i class="fa-solid fa-comments"></i> Visitor Reviews</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('admin.users') }}" class="admin-menu-link {% if active_endpoint == 'admin.users' %}active{% endif %}"><i class="fa-solid fa-users"></i> Registered Users</a></li>
+
+            <li class="admin-menu-heading">Quick Actions</li>
+            <li class="admin-menu-item"><a href="{{ url_for('public.index') }}" target="_blank" class="admin-menu-link"><i class="fa-solid fa-arrow-up-right-from-square text-warning"></i> View Live Site</a></li>
+            <li class="admin-menu-item"><a href="{{ url_for('public.logout') }}" class="admin-menu-link text-danger"><i class="fa-solid fa-right-from-bracket"></i> Sign Out</a></li>
+        </ul>
+    </aside>
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div><h5 class="mb-0 fw-bold text-dark font-heritage">{% block header_title %}Admin Dashboard{% endblock %}</h5></div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-end">
+                    <span class="d-block fw-bold small text-dark">{{ current_user.name }}</span>
+                    <span class="badge bg-success-subtle text-success small">Administrator</span>
+                </div>
+                <div class="rounded-circle bg-success text-white fw-bold d-flex align-items-center justify-content-center" style="width:38px; height:38px;">{{ current_user.name[0]|upper }}</div>
+            </div>
+        </header>
+        <div class="admin-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for cat, msg in messages %}
+                        <div class="alert alert-{{ 'danger' if cat in ('danger','error') else cat }} alert-dismissible fade show shadow-sm">{{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

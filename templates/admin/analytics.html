@@ -1,0 +1,44 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Analytics - Fort Explorer{% endblock %}
+{% block header_title %}Advanced Analytics{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-md-3 col-6"><div class="admin-card text-center"><div class="fs-2 fw-bold text-success">{{ totals.forts }}</div><div class="small text-muted">Forts</div></div></div>
+    <div class="col-md-3 col-6"><div class="admin-card text-center"><div class="fs-2 fw-bold text-primary">{{ totals.wishlists }}</div><div class="small text-muted">Wishlists</div></div></div>
+    <div class="col-md-3 col-6"><div class="admin-card text-center"><div class="fs-2 fw-bold text-warning">{{ totals.community_posts }}</div><div class="small text-muted">Community Posts</div></div></div>
+    <div class="col-md-3 col-6"><div class="admin-card text-center"><div class="fs-2 fw-bold text-danger">{{ totals.ai_chats }}</div><div class="small text-muted">AI Queries</div></div></div>
+</div>
+<div class="row g-4">
+    <div class="col-lg-6"><div class="admin-card"><h6 class="font-heritage fw-bold mb-3">Most Visited Forts</h6><canvas id="visitedChart" height="200"></canvas></div></div>
+    <div class="col-lg-6"><div class="admin-card"><h6 class="font-heritage fw-bold mb-3">Most Wishlisted Destinations</h6><canvas id="wishlistChart" height="200"></canvas></div></div>
+    <div class="col-lg-4"><div class="admin-card"><h6 class="font-heritage fw-bold mb-3">Forts by Classification</h6><canvas id="catChart" height="220"></canvas></div></div>
+    <div class="col-lg-5"><div class="admin-card"><h6 class="font-heritage fw-bold mb-3">Top 10 Districts by Forts</h6><canvas id="distChart" height="220"></canvas></div></div>
+    <div class="col-lg-3"><div class="admin-card"><h6 class="font-heritage fw-bold mb-3">AI Query Languages</h6><canvas id="aiLangChart" height="220"></canvas></div></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const visitedData = {{ top_visited|tojson }};
+const wishData = {{ top_wishlisted|tojson }};
+const catData = {{ by_category|tojson }};
+const distData = {{ top_districts|tojson }};
+const aiData = {{ ai_langs|tojson }};
+
+new Chart(document.getElementById('visitedChart'), {
+    type: 'bar', data: { labels: visitedData.map(x => x.label), datasets: [{ label: 'Visits', data: visitedData.map(x => x.count), backgroundColor: '#8b2616' }] }, options: { scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('wishlistChart'), {
+    type: 'bar', data: { labels: wishData.map(x => x.label), datasets: [{ label: 'Saves', data: wishData.map(x => x.count), backgroundColor: '#c59b27' }] }, options: { scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('catChart'), {
+    type: 'doughnut', data: { labels: catData.map(x => x.label), datasets: [{ data: catData.map(x => x.count), backgroundColor: ['#163820','#0284c7','#0369a1','#8b2616','#15803d','#d97706','#6b7280'] }] }
+});
+new Chart(document.getElementById('distChart'), {
+    type: 'bar', data: { labels: distData.map(x => x.label), datasets: [{ label: 'Forts', data: distData.map(x => x.count), backgroundColor: '#163820' }] }, options: { scales: { y: { beginAtZero: true } } }
+});
+new Chart(document.getElementById('aiLangChart'), {
+    type: 'pie', data: { labels: aiData.map(x => x.label.toUpperCase()), datasets: [{ data: aiData.map(x => x.count), backgroundColor: ['#163820','#c59b27','#0284c7'] }] }
+});
+</script>
+{% endblock %}

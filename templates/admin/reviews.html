@@ -1,0 +1,16 @@
+{% extends "admin/base_admin.html" %}
+{% block header_title %}Visitor Reviews Moderation{% endblock %}
+{% block content %}
+<div class="admin-card"><div class="table-responsive"><table class="table admin-table small align-middle">
+    <thead><tr><th>Destination</th><th>User</th><th>Rating</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for r in reviews %}<tr>
+        <td class="fw-bold">{{ r.destination_name }}</td><td>{{ r.user_name }}</td><td>{{ r.rating }}/5</td>
+        <td><span class="badge bg-{{ 'success' if r.status == 'approved' else 'warning text-dark' }}">{{ r.status }}</span></td>
+        <td class="text-end">
+            <form method="POST" class="d-inline">{{ csrf_field() }}<input type="hidden" name="review_id" value="{{ r.id }}">
+                <button name="action" value="approved" class="btn btn-sm btn-outline-success py-0 px-2">Approve</button>
+                <button name="action" value="delete" class="btn btn-sm btn-outline-danger py-0 px-2"><i class="fa-solid fa-trash"></i></button>
+            </form>
+        </td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,499 @@
+{% extends "base.html" %}
+{% block title %}{{ t_val(dest.name, dest.name_mr) }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<!-- Hero Banner -->
+<div class="position-relative" style="background: #163820; color:#fff;">
+    <img src="{{ image_url(dest.primary_image) }}" alt="{{ dest.name }}" style="width:100%; height:360px; object-fit:cover; opacity:0.42;">
+    <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-end">
+        <div class="container pb-4">
+            <nav aria-label="breadcrumb" class="mb-2">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="{{ url_for('public.index') }}" class="text-warning text-decoration-none">Home</a></li>
+                    <li class="breadcrumb-item"><a href="{{ url_for('public.forts' if dest.is_shivaji_fort else 'public.explore') }}" class="text-warning text-decoration-none">{{ 'Forts' if dest.is_shivaji_fort else 'Explore' }}</a></li>
+                    <li class="breadcrumb-item active text-white">{{ dest.name }}</li>
+                </ol>
+            </nav>
+            <div class="d-flex flex-wrap gap-2 mb-2">
+                {% if dest.is_unesco_site or (fort_data and fort_data.is_unesco_site) %}
+                    <span class="badge bg-warning text-dark px-3 py-1"><i class="fa-solid fa-crown me-1"></i>UNESCO Maratha Military Landscapes</span>
+                {% endif %}
+                {% if fort_data and fort_data.fort_trad_name %}
+                    <span class="badge px-3 py-1" style="background:{{ fort_data.badge_color or '#8b2616' }};"><i class="fa-solid {{ fort_data.badge_icon or 'fa-shield-halved' }} me-1"></i>{{ t_val(fort_data.fort_trad_name, fort_data.fort_trad_name_mr) }}</span>
+                {% else %}
+                    <span class="badge bg-light text-dark">{{ t_val(dest.category_name, dest.category_name_mr) }}</span>
+                {% endif %}
+                {{ get_difficulty_badge(dest.difficulty_level) }}
+            </div>
+            <h1 class="display-5 font-heritage fw-bold mb-1">{{ dest.name }}</h1>
+            <div class="fs-5 text-warning font-marathi mb-2">{{ dest.name_mr }}</div>
+            <div class="d-flex flex-wrap align-items-center gap-3 small">
+                <span><i class="fa-solid fa-location-dot text-danger me-1"></i>{{ t_val(dest.district_name, dest.district_name_mr) }}{% if fort_data and fort_data.taluka %}, {{ fort_data.taluka }}{% endif %}</span>
+                {% if dest.altitude_meters %}<span><i class="fa-solid fa-mountain text-warning me-1"></i>{{ dest.altitude_meters }} m MSL</span>{% endif %}
+                <span><i class="fa-solid fa-star text-warning me-1"></i>{{ avg_rating }} ({{ reviews|length }} reviews)</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Actions Bar -->
+<div class="bg-white border-bottom shadow-sm py-3">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-sm rounded-pill px-3 btn-wishlist-toggle {% if is_wishlisted %}btn-danger{% else %}btn-outline-danger{% endif %}" data-dest-id="{{ dest.id }}">
+                <i class="fa-{{ 'solid' if is_wishlisted else 'regular' }} fa-heart me-1"></i>
+                <span id="wishlistBtnText">{{ __('btn_saved_wishlist') if is_wishlisted else __('btn_save_wishlist') }}</span>
+            </button>
+            <button type="button" class="btn btn-sm rounded-pill px-3 {% if is_visited %}btn-success{% else %}btn-outline-success{% endif %}" data-bs-toggle="modal" data-bs-target="#visitedModal">
+                <i class="fa-solid fa-shoe-prints me-1"></i>{{ __('btn_visited') if is_visited else __('btn_mark_visited') }}
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-dark rounded-pill px-3" data-bs-toggle="modal" data-bs-target="#qrModal">
+                <i class="fa-solid fa-qrcode me-1"></i>QR Heritage Pass
+            </button>
+            <a href="#audioGuideSection" class="btn btn-sm btn-outline-warning text-dark rounded-pill px-3">
+                <i class="fa-solid fa-headphones me-1"></i>Audio Guide
+            </a>
+            <a href="{{ url_for('public.compare', ids=dest.id) }}" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                <i class="fa-solid fa-scale-balanced me-1"></i>Compare
+            </a>
+        </div>
+        {% if dest.latitude and dest.longitude %}
+            <a href="https://www.google.com/maps/dir/?api=1&destination={{ dest.latitude }},{{ dest.longitude }}" target="_blank" rel="noopener" class="btn btn-sm btn-fe-primary rounded-pill px-3">
+                <i class="fa-solid fa-diamond-turn-right me-1"></i>{{ __('btn_get_directions') }}
+            </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Left Main Column -->
+        <div class="col-lg-8">
+            <!-- MULTILINGUAL AUDIO GUIDE PLAYER -->
+            <div class="card border-0 shadow-sm rounded-4 mb-4 overflow-hidden" id="audioGuideSection" style="background: linear-gradient(135deg, #163820 0%, #1e4d2b 100%); color:#fff;">
+                <div class="card-body p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                        <div>
+                            <h5 class="font-heritage fw-bold mb-0"><i class="fa-solid fa-headphones text-warning me-2"></i>Multilingual Heritage Audio Guide</h5>
+                            <span class="small text-white-50">Listen in English, Marathi or Hindi via Speech Synthesis</span>
+                        </div>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-warning text-dark fw-bold active" onclick="selectAudioLang('en', this)">English</button>
+                            <button type="button" class="btn btn-outline-light" onclick="selectAudioLang('mr', this)">मराठी</button>
+                            <button type="button" class="btn btn-outline-light" onclick="selectAudioLang('hi', this)">हिंदी</button>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center gap-3">
+                        <button type="button" class="btn btn-warning rounded-circle shadow d-flex align-items-center justify-content-center flex-shrink-0" id="mainAudioPlayBtn" style="width:52px; height:52px; font-size:1.25rem;" onclick="toggleAudioGuide()">
+                            <i class="fa-solid fa-play" id="mainAudioIcon"></i>
+                        </button>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between small text-white-50 mb-1">
+                                <span id="mainAudioStatusText"><i class="fa-solid fa-volume-high me-1"></i>Ready to Play</span>
+                                <span id="mainAudioRateLabel">1.0x</span>
+                            </div>
+                            <div class="progress" style="height:7px; background:rgba(255,255,255,0.2);">
+                                <div class="progress-bar bg-warning" id="mainAudioProgressBar" style="width:0%;"></div>
+                            </div>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mt-2 gap-2">
+                                <div class="btn-group btn-group-sm">
+                                    <button type="button" class="btn btn-outline-light py-0 px-2" onclick="setAudioRate(0.8)">0.8x</button>
+                                    <button type="button" class="btn btn-outline-light py-0 px-2" onclick="setAudioRate(1.0)">1.0x</button>
+                                    <button type="button" class="btn btn-outline-light py-0 px-2" onclick="setAudioRate(1.2)">1.2x</button>
+                                    <button type="button" class="btn btn-outline-warning py-0 px-2" onclick="stopAudioGuide()"><i class="fa-solid fa-stop"></i></button>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-link text-warning text-decoration-none p-0" data-bs-toggle="collapse" data-bs-target="#audioTranscriptCollapse">
+                                    <i class="fa-solid fa-align-left me-1"></i>Toggle Transcript
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="collapse mt-3" id="audioTranscriptCollapse">
+                        <div class="p-3 rounded-3 small" style="background:rgba(0,0,0,0.3); line-height:1.7;" id="mainAudioTranscriptText">{{ audio_en }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- UNESCO Heritage Component Badge -->
+            {% if dest.is_unesco_site or (fort_data and fort_data.is_unesco_site) %}
+            <div class="p-4 rounded-4 border border-warning bg-warning-subtle mb-4 shadow-sm">
+                <div class="d-flex align-items-center gap-3">
+                    <i class="fa-solid fa-crown text-warning fs-1"></i>
+                    <div>
+                        <h5 class="font-heritage fw-bold text-dark mb-1">UNESCO Maratha Military Landscapes Component</h5>
+                        <p class="small text-dark mb-0">{{ (fort_data.unesco_inscription_details if fort_data else None) or dest.unesco_details or 'One of the 11 Maharashtra components of the UNESCO-listed Maratha Military Landscapes of India serial property.' }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 1. Overview & Image Gallery -->
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h4 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-images text-warning me-2"></i>{{ __('label_overview') }} &amp; Gallery</h4>
+                <img id="mainGalleryImage" src="{{ image_url(gallery[0].image_url) }}" alt="{{ dest.name }}" class="img-fluid rounded-3 w-100 shadow-sm mb-2" style="max-height:420px; object-fit:cover;">
+                <div id="mainGalleryCaption" class="small text-muted mb-3">{{ gallery[0].caption }} {% if gallery[0].attribution %}• Photo: {{ gallery[0].attribution }}{% endif %}</div>
+                {% if gallery|length > 1 %}
+                <div class="d-flex gap-2 overflow-x-auto pb-2 mb-3">
+                    {% for img in gallery %}
+                        <img src="{{ image_url(img.image_url) }}" alt="{{ img.caption }}" class="rounded-2 border gallery-thumb"
+                             style="width:88px; height:64px; object-fit:cover; cursor:pointer;"
+                             onclick="switchGalleryImage(this.src, {{ (img.caption ~ (' • Photo: ' ~ img.attribution if img.attribution else ''))|tojson }})">
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <p class="text-secondary mb-0" style="line-height:1.8;">{{ t_val(dest.overview, dest.short_description_mr) or dest.short_description }}</p>
+            </div>
+
+            <!-- 2. Historical Significance -->
+            {% if dest.historical_significance or (fort_data and fort_data.historical_background) %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h4 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-scroll text-warning me-2"></i>{{ __('label_history') }}</h4>
+                <p class="text-secondary mb-0" style="line-height:1.8;">{{ t_val(dest.historical_significance or (fort_data.historical_background if fort_data else ''), dest.historical_significance_mr or (fort_data.historical_background_mr if fort_data else '')) }}</p>
+            </div>
+            {% endif %}
+
+            <!-- 3. Shivaji Maharaj Connection -->
+            {% if dest.shivaji_connection or (fort_data and fort_data.shivaji_connection) %}
+            <div class="bg-white rounded-4 p-4 border border-start border-4 border-danger shadow-sm mb-4">
+                <h4 class="font-heritage fw-bold text-danger border-bottom pb-2 mb-3"><i class="fa-solid fa-flag me-2"></i>{{ __('label_shivaji_connection') }}</h4>
+                <p class="text-secondary mb-0" style="line-height:1.8;">{{ t_val(dest.shivaji_connection or (fort_data.shivaji_connection if fort_data else ''), dest.shivaji_connection_mr or (fort_data.shivaji_connection_mr if fort_data else '')) }}</p>
+            </div>
+            {% endif %}
+
+            <!-- 4. Architecture & Fortification Details -->
+            {% if dest.architecture_notes or dest.major_attractions or fort_data %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h4 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-monument text-warning me-2"></i>{{ __('label_architecture') }} &amp; Fortification</h4>
+                {% if dest.architecture_notes %}<p class="small text-secondary mb-3" style="line-height:1.7;">{{ dest.architecture_notes }}</p>{% endif %}
+                {% if dest.major_attractions %}<div class="p-3 bg-light rounded-3 small mb-3"><strong>{{ __('label_major_attractions') }}:</strong> {{ dest.major_attractions }}</div>{% endif %}
+                {% if fort_data %}
+                <div class="row g-3 small">
+                    <div class="col-md-6"><strong>Classification:</strong> {{ fort_data.fort_trad_name or 'N/A' }} ({{ fort_data.fort_category_name_en or 'Fort' }})</div>
+                    <div class="col-md-6"><strong>Historical Period:</strong> {{ fort_data.historical_period or 'Not verified yet' }}</div>
+                    <div class="col-md-6"><strong>Dynasties / Rulers:</strong> {{ fort_data.dynasties_rulers or 'Not verified yet' }}</div>
+                    <div class="col-md-6"><strong>Base Village / Taluka:</strong> {{ fort_data.village or '—' }}{% if fort_data.taluka %}, {{ fort_data.taluka }}{% endif %}</div>
+                    {% if fort_data.key_structures %}<div class="col-12"><strong>Key Bastions &amp; Structures:</strong> {{ fort_data.key_structures }}</div>{% endif %}
+                    {% if fort_data.water_sources %}<div class="col-12"><strong>Water Sources (Rock Cisterns):</strong> {{ fort_data.water_sources }}</div>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 5. Official Historical References -->
+            {% if fort_references %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h5 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-book-bookmark text-warning me-2"></i>Official Historical References &amp; Gazetteers</h5>
+                <ul class="list-group list-group-flush small">
+                    {% for ref in fort_references %}
+                    <li class="list-group-item px-0">
+                        <div class="fw-bold text-dark">{{ ref.source_title }}</div>
+                        <div class="text-muted">{{ ref.author_or_body or 'Archival Record' }}{% if ref.volume_or_page %} • {{ ref.volume_or_page }}{% endif %}</div>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- 6. Nearby Places / POIs (Hotels, Dining, Medical, Viewpoints) -->
+            {% if nearby_places %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h5 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-utensils text-warning me-2"></i>Nearby Facilities &amp; Points of Interest</h5>
+                <div class="row g-2">
+                    {% for poi in nearby_places %}
+                    <div class="col-md-6">
+                        <div class="p-3 bg-light rounded-3 border small h-100">
+                            <div class="d-flex justify-content-between">
+                                <strong class="text-dark">{{ poi.name }}</strong>
+                                <span class="badge bg-success-subtle text-success">{{ poi.distance_km }} km</span>
+                            </div>
+                            <div class="text-muted text-capitalize">{{ (poi.place_type or poi.category or 'POI').replace('_', ' ') }}</div>
+                            {% if poi.notes or poi.description %}<div class="text-secondary mt-1">{{ poi.notes or poi.description }}</div>{% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- 7. Interactive Location Map -->
+            {% if dest.latitude and dest.longitude %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h5 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-map-location-dot text-warning me-2"></i>Interactive Location Map</h5>
+                <div id="destMap" style="height:340px; border-radius:12px;" class="border"></div>
+                <div class="small text-muted mt-2"><i class="fa-solid fa-crosshairs me-1 text-danger"></i>Coordinates: {{ dest.latitude }}, {{ dest.longitude }}</div>
+            </div>
+            {% endif %}
+
+            <!-- 8. Visitor Reviews & Ratings -->
+            <div id="reviews-section" class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-3">
+                    <h4 class="font-heritage fw-bold text-success mb-0"><i class="fa-solid fa-comments text-warning me-2"></i>{{ __('label_reviews_ratings') }} ({{ reviews|length }})</h4>
+                    <button class="btn btn-sm btn-fe-primary rounded-pill px-3" data-bs-toggle="collapse" data-bs-target="#writeReviewCollapse">{{ __('label_write_review') }}</button>
+                </div>
+
+                <div class="collapse mb-4" id="writeReviewCollapse">
+                    {% if is_logged_in %}
+                    <form method="POST" enctype="multipart/form-data" class="p-3 bg-light rounded-3 border">
+                        {{ csrf_field() }}
+                        <input type="hidden" name="action" value="submit_review">
+                        <div class="row g-2 mb-2">
+                            <div class="col-md-4"><select name="rating" class="form-select form-select-sm">{% for s in [5,4,3,2,1] %}<option value="{{ s }}">{{ s }} Stars</option>{% endfor %}</select></div>
+                            <div class="col-md-8"><input type="text" name="review_title" class="form-control form-control-sm" placeholder="Headline"></div>
+                        </div>
+                        <textarea name="review_text" class="form-control form-control-sm mb-2" rows="3" required placeholder="Share your trek tips and experience..."></textarea>
+                        <input type="file" name="review_photo" class="form-control form-control-sm mb-2" accept="image/*">
+                        <button type="submit" class="btn btn-sm btn-fe-primary rounded-pill px-4">{{ __('btn_submit_review') }}</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info small mb-0"><a href="{{ url_for('public.login', redirect=request.full_path) }}">Sign in</a> to write a review and upload trek photos.</div>
+                    {% endif %}
+                </div>
+
+                {% for r in reviews %}
+                <div class="p-3 mb-3 rounded-3 bg-light border">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <strong class="text-dark">{{ r.user_name }}</strong>
+                        <span class="small text-muted">{{ format_date(r.created_at) }}</span>
+                    </div>
+                    <div class="mb-2">{{ render_rating_stars(r.rating) }}</div>
+                    {% if r.review_title %}<div class="fw-semibold small mb-1">{{ r.review_title }}</div>{% endif %}
+                    <p class="small text-secondary mb-2">{{ r.review_text }}</p>
+                    {% if r.photo_path %}<img src="{{ image_url(r.photo_path) }}" class="rounded-3 mb-2 d-block" style="max-height:190px;">{% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-sm btn-outline-secondary rounded-pill py-0 px-2 btn-helpful-vote" data-review-id="{{ r.id }}">
+                            <i class="fa-regular fa-thumbs-up me-1"></i>Helpful (<span>{{ r.helpful_votes or 0 }}</span>)
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" onclick="openReportReview({{ r.id }})">
+                            <i class="fa-regular fa-flag me-1"></i>Report
+                        </button>
+                    </div>
+                </div>
+                {% else %}
+                <p class="text-muted small mb-0">No reviews yet. Be the first explorer to share your experience!</p>
+                {% endfor %}
+            </div>
+
+            <!-- 9. Nearby Destinations -->
+            {% if nearby_destinations %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <h5 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-compass text-warning me-2"></i>{{ __('label_nearby') }}</h5>
+                <div class="row g-3">
+                    {% for n in nearby_destinations %}
+                    <div class="col-md-6">
+                        <a href="{{ url_for('public.destination', slug=n.slug) }}" class="text-decoration-none d-flex gap-2 p-2 rounded-3 border bg-light align-items-center">
+                            <img src="{{ image_url(n.primary_image) }}" class="rounded-2" style="width:68px; height:68px; object-fit:cover;">
+                            <div>
+                                <div class="fw-bold small text-success">{{ t_val(n.name, n.name_mr) }}</div>
+                                <div class="text-muted" style="font-size:0.75rem;">{{ n.district_name }} • {{ n.difficulty_level }}</div>
+                            </div>
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <!-- Weather Card -->
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h6 class="font-heritage fw-bold text-success mb-3"><i class="fa-solid fa-cloud-sun text-warning me-2"></i>Live Weather &amp; Advisory</h6>
+                <div class="d-flex align-items-center justify-content-between mb-2">
+                    <div class="display-6 fw-bold text-dark">{{ weather.temperature }}°C</div>
+                    <div class="text-end small">
+                        <div class="fw-semibold">{{ weather.weather_description }}</div>
+                        <div class="text-muted">Rain: {{ weather.precipitation_probability }}% • Wind: {{ weather.wind_speed }} km/h</div>
+                    </div>
+                </div>
+                <div class="alert alert-{{ weather.advisory_level }} small mb-0 py-2">{{ weather.advisory }}</div>
+            </div>
+
+            <!-- Practical Travel Info -->
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <h6 class="font-heritage fw-bold text-success border-bottom pb-2 mb-3"><i class="fa-solid fa-circle-info text-warning me-2"></i>Practical Travel Info</h6>
+                <ul class="list-unstyled small d-flex flex-column gap-2 mb-0">
+                    <li><strong>{{ __('label_best_season') }}:</strong> {{ dest.best_season or 'October to February' }}</li>
+                    <li>
+                        <strong>{{ __('label_opening_hours') }}:</strong> {{ dest.opening_hours or 'Information unavailable' }}
+                        <div class="badge bg-{{ 'success' if dest.is_timing_verified else 'secondary' }}-subtle text-{{ 'success' if dest.is_timing_verified else 'secondary' }} mt-1">
+                            {{ __('verified_tag') if dest.is_timing_verified else __('unverified_tag') }}
+                        </div>
+                    </li>
+                    <li><strong>{{ __('label_entry_fees') }}:</strong> {{ dest.entry_fees or 'Information unavailable' }}</li>
+                    {% if dest.distance_from_pune_km %}<li><strong>{{ __('label_from_pune') }}:</strong> {{ dest.distance_from_pune_km }} km</li>{% endif %}
+                    {% if dest.distance_from_mumbai_km %}<li><strong>{{ __('label_from_mumbai') }}:</strong> {{ dest.distance_from_mumbai_km }} km</li>{% endif %}
+                    {% if dest.how_to_reach_road %}<li><strong>{{ __('label_by_road') }}:</strong> {{ dest.how_to_reach_road }}</li>{% endif %}
+                    {% if dest.how_to_reach_rail %}<li><strong>{{ __('label_by_rail') }}:</strong> {{ dest.how_to_reach_rail }}</li>{% endif %}
+                    {% if dest.how_to_reach_air %}<li><strong>{{ __('label_by_air') }}:</strong> {{ dest.how_to_reach_air }}</li>{% endif %}
+                    {% if dest.facilities %}<li><strong>{{ __('label_facilities') }}:</strong> {{ dest.facilities }}</li>{% endif %}
+                    {% if dest.safety_tips %}<li><strong>{{ __('label_safety_tips') }}:</strong> {{ dest.safety_tips }}</li>{% endif %}
+                </ul>
+            </div>
+
+            <!-- QR Card -->
+            <div class="bg-white rounded-4 p-4 border shadow-sm text-center">
+                <h6 class="font-heritage fw-bold text-success mb-2"><i class="fa-solid fa-qrcode text-warning me-2"></i>On-Site QR Heritage Pass</h6>
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data={{ qr_target_url|urlencode }}" alt="QR Code" class="img-fluid rounded border p-2 mb-2">
+                <div class="d-grid gap-2 mt-2">
+                    <button class="btn btn-sm btn-outline-dark rounded-pill" data-bs-toggle="modal" data-bs-target="#qrModal">Expand / Print QR</button>
+                    <a href="{{ url_for('public.qr_guide', slug=dest.slug) }}" class="btn btn-sm btn-fe-primary rounded-pill">Open Mobile Guide</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- QR Code Modal -->
+<div class="modal fade" id="qrModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 text-center p-3">
+            <div class="modal-header border-0"><h5 class="modal-title font-heritage fw-bold">QR Heritage Pass: {{ dest.name }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data={{ qr_target_url|urlencode }}" class="img-fluid rounded border p-2 mb-3">
+                <div class="input-group input-group-sm mb-2">
+                    <input type="text" class="form-control" id="qrTargetInput" value="{{ qr_target_url }}" readonly>
+                    <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText(document.getElementById('qrTargetInput').value)">Copy</button>
+                </div>
+                <button class="btn btn-sm btn-fe-primary rounded-pill px-4" onclick="window.print()"><i class="fa-solid fa-print me-1"></i>Print QR Card</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Mark as Visited Modal -->
+<div class="modal fade" id="visitedModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header"><h5 class="modal-title font-heritage fw-bold"><i class="fa-solid fa-shoe-prints me-2 text-warning"></i>Mark as Visited: {{ dest.name }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <form id="visitedRecordForm">
+                <div class="modal-body">
+                    <input type="hidden" name="destination_id" value="{{ dest.id }}">
+                    <div class="mb-2"><label class="form-label small fw-bold">Visit Date</label><input type="date" name="visit_date" class="form-control" value="{{ visited_record.visit_date if visited_record else '' }}"></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Rating</label><select name="rating" class="form-select">{% for s in [5,4,3,2,1] %}<option value="{{ s }}">{{ s }} Stars</option>{% endfor %}</select></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Companions</label><select name="companion_type" class="form-select"><option>Solo</option><option>Friends</option><option>Family</option><option>Trekking Group</option></select></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Personal Travel Notes</label><textarea name="experience_notes" class="form-control" rows="3">{{ visited_record.experience_notes if visited_record else '' }}</textarea></div>
+                    <div id="markVisitedMsg" class="small mt-2"></div>
+                </div>
+                <div class="modal-footer"><button type="submit" class="btn btn-fe-primary rounded-pill px-4">Save Visit Record</button></div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Report Review Modal -->
+<div class="modal fade" id="reportReviewModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content rounded-4">
+            <div class="modal-header"><h5 class="modal-title font-heritage fw-bold"><i class="fa-regular fa-flag text-danger me-2"></i>Report Review</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">
+                <input type="hidden" id="reportReviewId">
+                <label class="form-label small fw-bold">Reason</label>
+                <select class="form-select" id="reportReviewReason">
+                    <option>Spam or promotional content</option>
+                    <option>Inaccurate or misleading historical info</option>
+                    <option>Abusive or disrespectful language</option>
+                </select>
+                <div id="reportReviewMsg" class="small mt-2"></div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-danger rounded-pill px-4" onclick="submitReportReview()">Submit Report</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const AUDIO_TEXTS = { en: {{ audio_en|tojson }}, mr: {{ audio_mr|tojson }}, hi: {{ audio_hi|tojson }} };
+let activeAudioLang = 'en', audioRate = 1.0, isSpeaking = false, progressTimer = null;
+
+function switchGalleryImage(src, caption) {
+    document.getElementById('mainGalleryImage').src = src;
+    document.getElementById('mainGalleryCaption').innerText = caption;
+}
+function selectAudioLang(lang, btn) {
+    activeAudioLang = lang;
+    document.getElementById('mainAudioTranscriptText').innerText = AUDIO_TEXTS[lang] || AUDIO_TEXTS.en;
+    btn.parentElement.querySelectorAll('button').forEach(b => { b.className = 'btn btn-outline-light'; });
+    btn.className = 'btn btn-warning text-dark fw-bold active';
+    stopAudioGuide();
+}
+function setAudioRate(r) {
+    audioRate = r;
+    document.getElementById('mainAudioRateLabel').innerText = r.toFixed(1) + 'x';
+}
+function toggleAudioGuide() {
+    if (!('speechSynthesis' in window)) return;
+    if (isSpeaking) { stopAudioGuide(); return; }
+    const text = AUDIO_TEXTS[activeAudioLang] || AUDIO_TEXTS.en;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = activeAudioLang === 'mr' ? 'mr-IN' : (activeAudioLang === 'hi' ? 'hi-IN' : 'en-IN');
+    u.rate = audioRate;
+    let pct = 0;
+    u.onstart = () => {
+        isSpeaking = true;
+        document.getElementById('mainAudioIcon').className = 'fa-solid fa-pause';
+        document.getElementById('mainAudioStatusText').innerHTML = '<i class="fa-solid fa-volume-high me-1"></i>Playing...';
+        progressTimer = setInterval(() => {
+            pct = Math.min(98, pct + 2);
+            document.getElementById('mainAudioProgressBar').style.width = pct + '%';
+        }, 500);
+    };
+    u.onend = () => stopAudioGuide(true);
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+}
+function stopAudioGuide(done = false) {
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    isSpeaking = false;
+    clearInterval(progressTimer);
+    document.getElementById('mainAudioIcon').className = 'fa-solid fa-play';
+    document.getElementById('mainAudioStatusText').innerHTML = done ? '<i class="fa-solid fa-check me-1"></i>Completed' : '<i class="fa-solid fa-volume-high me-1"></i>Ready to Play';
+    document.getElementById('mainAudioProgressBar').style.width = done ? '100%' : '0%';
+}
+
+{% if dest.latitude and dest.longitude %}
+document.addEventListener('DOMContentLoaded', () => {
+    const m = L.map('destMap').setView([{{ dest.latitude }}, {{ dest.longitude }}], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}.png', { attribution: '&copy; OpenStreetMap' }).addTo(m);
+    L.marker([{{ dest.latitude }}, {{ dest.longitude }}]).addTo(m).bindPopup({{ dest.name|tojson }}).openPopup();
+});
+{% endif %}
+
+document.getElementById('visitedRecordForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/mark-visited', { method: 'POST', body: new FormData(e.target) });
+    const data = await res.json();
+    if (data.status === 'unauthorized') { window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname + window.location.search); return; }
+    const msg = document.getElementById('markVisitedMsg');
+    msg.className = 'small mt-2 alert ' + (data.status === 'success' ? 'alert-success' : 'alert-danger');
+    msg.innerText = data.message;
+});
+
+document.querySelectorAll('.btn-helpful-vote').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const fd = new FormData(); fd.append('action', 'vote_helpful'); fd.append('review_id', btn.dataset.reviewId);
+        const res = await fetch('/api/review-helpful', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.status === 'success') btn.querySelector('span').innerText = data.count;
+        else if (data.status === 'unauthorized') window.location.href = '/login';
+    });
+});
+
+function openReportReview(id) {
+    document.getElementById('reportReviewId').value = id;
+    document.getElementById('reportReviewMsg').innerText = '';
+    new bootstrap.Modal(document.getElementById('reportReviewModal')).show();
+}
+async function submitReportReview() {
+    const fd = new FormData();
+    fd.append('action', 'report_review');
+    fd.append('review_id', document.getElementById('reportReviewId').value);
+    fd.append('reason', document.getElementById('reportReviewReason').value);
+    const res = await fetch('/api/review-helpful', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status === 'unauthorized') { window.location.href = '/login'; return; }
+    document.getElementById('reportReviewMsg').className = 'small mt-2 alert alert-info';
+    document.getElementById('reportReviewMsg').innerText = data.message;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_explore') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-5" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color: #fff; border-bottom: 3px solid #c59b27;">
+    <div class="container text-center">
+        <h1 class="display-5 font-heritage fw-bold mb-2">{{ __('nav_explore') }}</h1>
+        <p class="text-white-50 mb-0">{{ total }} {{ 'ऐतिहासिक आणि निसर्गसंपन्न पर्यटन स्थळे' if is_marathi else 'verified heritage and natural destinations across Maharashtra.' }}</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <form method="GET" class="bg-white p-3 p-md-4 rounded-4 shadow-sm border mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-lg-3 col-md-6">
+                <label class="form-label small fw-bold">{{ __('btn_search') }}</label>
+                <input type="text" name="q" value="{{ search }}" class="form-control" placeholder="Search place or district...">
+            </div>
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label small fw-bold">{{ __('filter_category') }}</label>
+                <select name="cat" class="form-select">
+                    <option value="all">{{ __('filter_category') }}</option>
+                    {% for c in categories %}
+                        <option value="{{ c.slug }}" {% if category_slug == c.slug %}selected{% endif %}>{{ t_val(c.name_en, c.name_mr) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label small fw-bold">{{ __('filter_district') }}</label>
+                <select name="district" class="form-select">
+                    <option value="">{{ __('filter_district') }}</option>
+                    {% for d in districts %}
+                        <option value="{{ d.id }}" {% if district_id == d.id %}selected{% endif %}>{{ t_val(d.name_en, d.name_mr) }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label small fw-bold">{{ __('filter_difficulty') }}</label>
+                <select name="difficulty" class="form-select">
+                    <option value="">All Levels</option>
+                    {% for lv in ['Easy', 'Moderate', 'Challenging', 'Difficult'] %}
+                        <option value="{{ lv }}" {% if difficulty|capitalize == lv %}selected{% endif %}>{{ lv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <label class="form-label small fw-bold">{{ __('filter_sort') }}</label>
+                <select name="sort" class="form-select">
+                    <option value="popular" {% if sort == 'popular' %}selected{% endif %}>{{ __('sort_popular') }}</option>
+                    <option value="rating" {% if sort == 'rating' %}selected{% endif %}>{{ __('sort_rating') }}</option>
+                    <option value="name" {% if sort == 'name' %}selected{% endif %}>{{ __('sort_name_asc') }}</option>
+                    <option value="duration" {% if sort == 'duration' %}selected{% endif %}>Trek Duration</option>
+                </select>
+            </div>
+            <div class="col-lg-1 d-grid">
+                <button type="submit" class="btn btn-fe-primary">{{ __('btn_filter') }}</button>
+            </div>
+        </div>
+    </form>
+
+    {% if destinations %}
+    <div class="row g-4">
+        {% for d in destinations %}
+        <div class="col-md-6 col-lg-4">
+            <div class="fe-card h-100 d-flex flex-column">
+                <div class="position-relative">
+                    <img src="{{ image_url(d.primary_image) }}" alt="{{ d.name }}" class="fe-card-img" loading="lazy">
+                    <div class="position-absolute top-0 start-0 m-2 d-flex gap-1">
+                        {% if d.is_unesco_site %}
+                            <span class="badge bg-warning text-dark"><i class="fa-solid fa-crown me-1"></i>UNESCO</span>
+                        {% endif %}
+                        <span class="badge bg-dark bg-opacity-75">{{ t_val(d.category_name, d.category_name_mr) }}</span>
+                    </div>
+                </div>
+                <div class="p-3 d-flex flex-column flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="small text-muted"><i class="fa-solid fa-location-dot text-danger me-1"></i>{{ t_val(d.district_name, d.district_name_mr) }}</span>
+                        {{ get_difficulty_badge(d.difficulty_level) }}
+                    </div>
+                    <h5 class="font-heritage fw-bold mb-1">{{ t_val(d.name, d.name_mr) }}</h5>
+                    <p class="small text-secondary flex-grow-1 mb-3">{{ (t_val(d.short_description, d.short_description_mr) or '')[:120] }}...</p>
+                    <div class="d-flex justify-content-between align-items-center pt-2 border-top">
+                        {{ render_rating_stars(d.avg_rating) }}
+                        <a href="{{ url_for('public.destination', slug=d.slug) }}" class="btn btn-sm btn-fe-primary rounded-pill px-3">{{ __('btn_view_details') }}</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if total_pages > 1 %}
+    <nav class="mt-4 d-flex justify-content-center">
+        <ul class="pagination">
+            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('public.explore', q=search, cat=category_slug, district=district_id, difficulty=difficulty, sort=sort, page=page-1) }}">&laquo; Prev</a>
+            </li>
+            {% for p in range(1, total_pages + 1) %}
+                {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                    <li class="page-item {% if p == page %}active{% endif %}">
+                        <a class="page-link" href="{{ url_for('public.explore', q=search, cat=category_slug, district=district_id, difficulty=difficulty, sort=sort, page=p) }}">{{ p }}</a>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                <a class="page-link" href="{{ url_for('public.explore', q=search, cat=category_slug, district=district_id, difficulty=difficulty, sort=sort, page=page+1) }}">Next &raquo;</a>
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="bg-white rounded-4 border p-5 text-center shadow-sm">
+        <i class="fa-solid fa-compass fs-1 text-muted mb-3"></i>
+        <h5 class="font-heritage fw-bold">No destinations match your filters</h5>
+        <p class="text-muted small">Try clearing search terms or switching categories.</p>
+        <a href="{{ url_for('public.explore') }}" class="btn btn-fe-primary rounded-pill px-4">{{ __('btn_clear') }}</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

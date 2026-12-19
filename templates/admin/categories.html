@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block header_title %}Categories{% endblock %}
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5"><div class="admin-card"><h6 class="fw-bold mb-3">Add Category</h6>
+        <form method="POST">{{ csrf_field() }}
+            <input type="text" name="name_en" class="form-control mb-2" placeholder="Name (EN)" required>
+            <input type="text" name="name_mr" class="form-control mb-2" placeholder="Name (MR)">
+            <input type="text" name="icon_class" class="form-control mb-3" value="fa-map-pin" placeholder="FontAwesome icon">
+            <button class="btn btn-success w-100">Add Category</button>
+        </form>
+    </div></div>
+    <div class="col-lg-7"><div class="admin-card"><table class="table admin-table small"><thead><tr><th>Name</th><th>Marathi</th><th>Destinations</th></tr></thead><tbody>
+        {% for c in categories %}<tr><td class="fw-bold"><i class="fa-solid {{ c.icon_class or 'fa-map-pin' }} me-2 text-warning"></i>{{ c.name_en }}</td><td>{{ c.name_mr }}</td><td>{{ c.dest_count }}</td></tr>{% endfor %}
+    </tbody></table></div></div>
+</div>
+{% endblock %}

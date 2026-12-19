@@ -1,0 +1,29 @@
+{% extends "admin/base_admin.html" %}
+{% block header_title %}Manage Destinations ({{ total }}){% endblock %}
+{% block content %}
+<div class="admin-card">
+    <div class="d-flex flex-wrap justify-content-between gap-2 mb-3">
+        <form method="GET" class="d-flex gap-2"><input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search..."><button class="btn btn-sm btn-dark">Search</button></form>
+        <a href="{{ url_for('admin.destination_form') }}" class="btn btn-sm btn-success"><i class="fa-solid fa-plus me-1"></i>Add Destination</a>
+    </div>
+    <div class="table-responsive">
+        <table class="table admin-table small align-middle">
+            <thead><tr><th>Name</th><th>District</th><th>Category</th><th>Featured</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for d in destinations %}
+                <tr>
+                    <td><div class="fw-bold">{{ d.name }}</div><div class="text-muted">{{ d.name_mr }}</div></td>
+                    <td>{{ d.district_name }}</td>
+                    <td><span class="badge bg-secondary-subtle text-dark">{{ d.category_name }}</span></td>
+                    <td><a href="{{ url_for('admin.destinations', toggle_featured=d.id) }}" class="badge text-decoration-none bg-{{ 'warning text-dark' if d.is_featured else 'light text-muted border' }}">{{ 'Featured' if d.is_featured else 'Standard' }}</a></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('admin.destination_form', id=d.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2"><i class="fa-solid fa-pen"></i></a>
+                        <form method="POST" action="{{ url_for('admin.destination_delete') }}" class="d-inline" onsubmit="return confirm('Delete destination?');">{{ csrf_field() }}<input type="hidden" name="id" value="{{ d.id }}"><button class="btn btn-sm btn-outline-danger py-1 px-2"><i class="fa-solid fa-trash"></i></button></form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,194 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_trip_planner') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+        <div>
+            <h2 class="font-heritage fw-bold text-success mb-1"><i class="fa-solid fa-route text-warning me-2"></i>Smart Travel Route Planner</h2>
+            <p class="small text-muted mb-0">Select forts &amp; destinations, optimize your route order, view on map, and save or share.</p>
+        </div>
+        {% if active_trip and active_trip.share_token %}
+            <a href="https://wa.me/?text={{ ('Check my Fort Explorer route: ' ~ request.url_root ~ 'trip-planner?share=' ~ active_trip.share_token)|urlencode }}" target="_blank" class="btn btn-sm btn-success rounded-pill px-3">
+                <i class="fa-brands fa-whatsapp me-1"></i>Share on WhatsApp
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+                <form method="POST" id="tripForm">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="action" value="save_trip">
+                    {% if active_trip and not share_token %}<input type="hidden" name="trip_id" value="{{ active_trip.id }}">{% endif %}
+                    <input type="hidden" name="stops_json" id="stopsJsonInput" value="[]">
+                    <input type="hidden" name="total_distance_km" id="totalDistanceInput" value="0">
+                    <input type="hidden" name="estimated_duration_hours" id="estDurationInput" value="0">
+
+                    <div class="mb-2"><label class="form-label small fw-bold">Trip Title</label><input type="text" name="title" class="form-control" value="{{ active_trip.title if active_trip else '' }}" placeholder="e.g. Weekend Raigad & Rajgad Expedition" required></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><label class="form-label small fw-bold">Start City</label>
+                            <select name="start_location" id="startCitySelect" class="form-select">
+                                {% for city in ['Pune', 'Mumbai', 'Kolhapur', 'Nashik', 'Satara', 'Chhatrapati Sambhajinagar', 'Thane'] %}
+                                    <option {% if active_trip and active_trip.start_location == city %}selected{% endif %}>{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Start Date</label><input type="date" name="start_date" class="form-control" value="{{ active_trip.start_date if active_trip else '' }}"></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label small fw-bold">Add Destination Stop</label>
+                        <div class="input-group">
+                            <select id="destPicker" class="form-select">
+                                <option value="">Choose a fort or place...</option>
+                                {% for d in all_destinations %}
+                                    <option value="{{ d.id }}">{{ d.name }} ({{ d.district_name }})</option>
+                                {% endfor %}
+                            </select>
+                            <button type="button" class="btn btn-fe-primary" id="btnAddStop">Add</button>
+                        </div>
+                    </div>
+
+                    <div id="tripStopsList" class="d-flex flex-column gap-2 mb-3"></div>
+
+                    <div class="p-3 bg-light rounded-3 border small mb-3 d-flex justify-content-between">
+                        <span>Total Est. Distance: <strong id="lblDistance">0 km</strong></span>
+                        <span>Est. Drive Time: <strong id="lblTime">0 hrs</strong></span>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-outline-primary flex-grow-1" id="btnOptimize"><i class="fa-solid fa-wand-magic-sparkles me-1"></i>Optimize Route</button>
+                        <button type="submit" class="btn btn-fe-primary flex-grow-1"><i class="fa-solid fa-floppy-disk me-1"></i>Save Trip</button>
+                    </div>
+                </form>
+            </div>
+
+            {% if user_trips %}
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <h6 class="font-heritage fw-bold mb-3">My Saved Trips</h6>
+                <div class="d-flex flex-column gap-2">
+                    {% for t in user_trips %}
+                    <div class="p-2 border rounded-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <a href="{{ url_for('public.trip_planner', id=t.id) }}" class="fw-bold text-success text-decoration-none small">{{ t.title }}</a>
+                            <div class="text-muted" style="font-size:0.75rem;">From {{ t.start_location }} • {{ t.total_distance_km or 0 }} km</div>
+                        </div>
+                        <form method="POST" onsubmit="return confirm('Delete this trip?');">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="action" value="delete_trip">
+                            <input type="hidden" name="trip_id" value="{{ t.id }}">
+                            <button class="btn btn-sm btn-outline-danger py-0 px-2"><i class="fa-solid fa-trash"></i></button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-7">
+            <div class="bg-white rounded-4 p-2 border shadow-sm">
+                <div id="tripRouteMap" style="height:560px; border-radius:12px;"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const ALL_DESTS = {{ all_destinations|tojson }};
+const INITIAL_STOPS = {{ (active_trip.stops if active_trip and active_trip.stops else [])|tojson }};
+const CITY_COORDS = {
+    Pune: [18.5204, 73.8567], Mumbai: [19.0760, 72.8777], Kolhapur: [16.7050, 74.2433],
+    Nashik: [19.9975, 73.7898], Satara: [17.6805, 73.9997], 'Chhatrapati Sambhajinagar': [19.8762, 75.3433], Thane: [19.2183, 72.9781]
+};
+let routeStops = INITIAL_STOPS.map(s => ({ id: s.destination_id || s.id, name: s.name, latitude: +s.latitude, longitude: +s.longitude, district_name: s.district_name }));
+let tMap, markersLayer, routeLine;
+
+function haversine(lat1, lon1, lat2, lon2) {
+    const R = 6371, dLat = (lat2 - lat1) * Math.PI / 180, dLon = (lon2 - lon1) * Math.PI / 180;
+    const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+function renderRoute() {
+    const listEl = document.getElementById('tripStopsList');
+    listEl.innerHTML = '';
+    markersLayer.clearLayers();
+    if (routeLine) tMap.removeLayer(routeLine);
+
+    const startCity = document.getElementById('startCitySelect').value;
+    const startPt = CITY_COORDS[startCity] || CITY_COORDS.Pune;
+    const coords = [startPt];
+    L.marker(startPt).addTo(markersLayer).bindPopup(`<strong>Start: ${startCity}</strong>`);
+
+    let totalKm = 0;
+    let prev = startPt;
+
+    routeStops.forEach((s, idx) => {
+        if (!isNaN(s.latitude) && !isNaN(s.longitude)) {
+            totalKm += haversine(prev[0], prev[1], s.latitude, s.longitude) * 1.32;
+            prev = [s.latitude, s.longitude];
+            coords.push(prev);
+            L.marker(prev).addTo(markersLayer).bindPopup(`<strong>${idx + 1}. ${s.name}</strong>`);
+        }
+        const div = document.createElement('div');
+        div.className = 'p-2 border rounded-3 bg-light d-flex justify-content-between align-items-center small';
+        div.innerHTML = `<span><strong>#${idx+1}</strong> ${s.name}</span><button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="removeStop(${idx})">&times;</button>`;
+        listEl.appendChild(div);
+    });
+
+    if (coords.length > 1) {
+        routeLine = L.polyline(coords, { color: '#8b2616', weight: 4 }).addTo(tMap);
+        tMap.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
+    }
+    const kmRounded = totalKm.toFixed(1);
+    const hrs = (totalKm / 42).toFixed(1);
+    document.getElementById('lblDistance').innerText = kmRounded + ' km';
+    document.getElementById('lblTime').innerText = hrs + ' hrs';
+    document.getElementById('totalDistanceInput').value = kmRounded;
+    document.getElementById('estDurationInput').value = hrs;
+    document.getElementById('stopsJsonInput').value = JSON.stringify(routeStops);
+}
+
+function removeStop(idx) {
+    routeStops.splice(idx, 1);
+    renderRoute();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    tMap = L.map('tripRouteMap').setView([18.5204, 73.8567], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}.png', { attribution: '&copy; OpenStreetMap' }).addTo(tMap);
+    markersLayer = L.layerGroup().addTo(tMap);
+    renderRoute();
+
+    document.getElementById('btnAddStop').addEventListener('click', () => {
+        const id = +document.getElementById('destPicker').value;
+        const found = ALL_DESTS.find(d => +d.id === id);
+        if (found && !routeStops.some(s => +s.id === id)) {
+            routeStops.push({ id: found.id, name: found.name, latitude: +found.latitude, longitude: +found.longitude, district_name: found.district_name });
+            renderRoute();
+        }
+    });
+    document.getElementById('startCitySelect').addEventListener('change', renderRoute);
+    document.getElementById('btnOptimize').addEventListener('click', () => {
+        if (routeStops.length < 2) return;
+        const startCity = document.getElementById('startCitySelect').value;
+        let cur = CITY_COORDS[startCity] || CITY_COORDS.Pune;
+        const remaining = [...routeStops];
+        const ordered = [];
+        while (remaining.length) {
+            let bestIdx = 0, bestDist = Infinity;
+            remaining.forEach((s, i) => {
+                const d = haversine(cur[0], cur[1], s.latitude, s.longitude);
+                if (d < bestDist) { bestDist = d; bestIdx = i; }
+            });
+            const next = remaining.splice(bestIdx, 1)[0];
+            ordered.push(next);
+            cur = [next.latitude, next.longitude];
+        }
+        routeStops = ordered;
+        renderRoute();
+    });
+});
+</script>
+{% endblock %}

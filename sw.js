@@ -1,10 +1,9 @@
-const CACHE_NAME = 'fortexplorer-v1.2';
+const CACHE_NAME = 'fortexplorer-py-v2.0';
 const CORE_ASSETS = [
   '/',
-  '/index.php',
-  '/explore.php',
-  '/forts.php',
-  '/history.php',
+  '/explore',
+  '/forts',
+  '/history',
   '/assets/css/style.css',
   '/assets/js/main.js',
   '/assets/js/ai-assistant.js',

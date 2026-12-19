@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ post.title }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:850px;">
+    <a href="{{ url_for('public.community') }}" class="btn btn-sm btn-outline-secondary rounded-pill mb-3"><i class="fa-solid fa-arrow-left me-1"></i>Back to Community</a>
+    <div class="bg-white rounded-4 p-4 border shadow-sm mb-4">
+        <div class="d-flex justify-content-between small text-muted mb-2">
+            <span><strong>{{ post.author_name }}</strong> {% if post.destination_name %}• <a href="{{ url_for('public.destination', slug=post.destination_slug) }}">{{ post.destination_name }}</a>{% endif %}</span>
+            <span>{{ format_date(post.created_at) }}</span>
+        </div>
+        <h2 class="font-heritage fw-bold text-success mb-3">{{ post.title }}</h2>
+        {% if post.image_url %}<img src="{{ image_url(post.image_url) }}" class="img-fluid rounded-3 mb-3 w-100" style="max-height:420px; object-fit:cover;">{% endif %}
+        <p class="text-secondary" style="line-height:1.8;">{{ post.content }}</p>
+        {% if post.travel_tips %}<div class="p-3 bg-warning-subtle rounded-3 small"><strong>Trek Tip:</strong> {{ post.travel_tips }}</div>{% endif %}
+    </div>
+
+    <div class="bg-white rounded-4 p-4 border shadow-sm">
+        <h5 class="font-heritage fw-bold mb-3">Comments ({{ comments|length }})</h5>
+        <div id="commentsList" class="d-flex flex-column gap-2 mb-3">
+            {% for c in comments %}
+            <div class="p-3 bg-light rounded-3 border small">
+                <div class="d-flex justify-content-between"><strong>{{ c.user_name }}</strong><span class="text-muted">{{ format_date(c.created_at) }}</span></div>
+                <div class="mt-1">{{ c.comment_text }}</div>
+            </div>
+            {% endfor %}
+        </div>
+        {% if is_logged_in %}
+        <form id="commentForm">
+            <textarea name="comment_text" class="form-control mb-2" rows="2" placeholder="Write a comment..." required></textarea>
+            <button class="btn btn-sm btn-fe-primary rounded-pill px-4">Post Comment</button>
+        </form>
+        {% else %}
+        <p class="small mb-0"><a href="{{ url_for('public.login') }}">Sign in</a> to comment.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+document.getElementById('commentForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fd = new FormData(e.target);
+    fd.append('action', 'add_comment');
+    fd.append('post_id', {{ post.id }});
+    const res = await fetch('/api/community-actions', { method: 'POST', body: fd });
+    const data = await res.json();
+    if (data.status === 'success') {
+        const div = document.createElement('div');
+        div.className = 'p-3 bg-light rounded-3 border small';
+        div.innerHTML = `<div class="d-flex justify-content-between"><strong>${data.comment.user_name}</strong><span class="text-muted">${data.comment.created_at}</span></div><div class="mt-1">${data.comment.text}</div>`;
+        document.getElementById('commentsList').appendChild(div);
+        e.target.reset();
+    }
+});
+</script>
+{% endblock %}

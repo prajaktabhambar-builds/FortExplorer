@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Sahyadri Trekking Safety & Ethics - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="py-4" style="background: linear-gradient(135deg, #163820 0%, #245333 100%); color:#fff; border-bottom:3px solid #c59b27;">
+    <div class="container text-center">
+        <h1 class="display-6 font-heritage fw-bold mb-1"><i class="fa-solid fa-person-hiking text-warning me-2"></i>Sahyadri Trekking Safety &amp; Ethics</h1>
+        <p class="text-white-50 mb-0 small">Seasonal protocols, interactive packing checklist, emergency rescue directory &amp; fort heritage ethics.</p>
+    </div>
+</div>
+
+<div class="container py-4">
+    <!-- Quick Emergency SOS Bar -->
+    <div class="alert alert-danger border-danger shadow-sm rounded-4 p-4 mb-4">
+        <h5 class="fw-bold mb-2 text-danger"><i class="fa-solid fa-phone-volume me-2"></i>Sahyadri Mountain Emergency Helplines</h5>
+        <div class="row g-2 small">
+            <div class="col-md-3"><strong>Maharashtra Emergency:</strong> 112</div>
+            <div class="col-md-3"><strong>Ambulance / Medical:</strong> 108</div>
+            <div class="col-md-3"><strong>MMRCC Rescue:</strong> 7620 230 230</div>
+            <div class="col-md-3"><strong>Snakebite Rule:</strong> Stay calm, immobilize limb, rush to hospital.</div>
+        </div>
+    </div>
+
+    <!-- Seasonal Protocols Grid -->
+    <h3 class="font-heritage text-success mb-3 text-center">Seasonal Trekking Protocols</h3>
+    <div class="row g-4 mb-5">
+        <div class="col-md-4"><div class="bg-white rounded-4 p-4 border shadow-sm h-100"><h5 class="font-heritage text-primary mb-2"><i class="fa-solid fa-cloud-rain me-2"></i>Monsoon (June – Sept)</h5><ul class="small text-secondary mb-0"><li>Wear high-grip trekking shoes for slippery basalt.</li><li>Carry waterproof bag covers, poncho &amp; dry clothes in zip-locks.</li><li>Avoid flooded streams, waterfalls in surge, and cliff edges in fog.</li></ul></div></div>
+        <div class="col-md-4"><div class="bg-white rounded-4 p-4 border shadow-sm h-100"><h5 class="font-heritage text-success mb-2"><i class="fa-solid fa-snowflake me-2"></i>Winter (Oct – Feb)</h5><ul class="small text-secondary mb-0"><li>Ideal trekking season with crisp visibility from summits.</li><li>Pack windcheaters and warm layers for early morning climbs.</li><li>Start before sunrise to enjoy cooler ridge walks.</li></ul></div></div>
+        <div class="col-md-4"><div class="bg-white rounded-4 p-4 border shadow-sm h-100"><h5 class="font-heritage text-danger mb-2"><i class="fa-solid fa-sun me-2"></i>Summer (March – May)</h5><ul class="small text-secondary mb-0"><li>Carry 3+ liters of water with ORS/electrolytes per person.</li><li>Wear a cap, UV sunglasses &amp; breathable cotton layers.</li><li>Complete ascents before 11 AM to avoid heat exhaustion.</li></ul></div></div>
+    </div>
+
+    <!-- Interactive Packing Checklist -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 p-4 border shadow-sm h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="font-heritage text-success mb-0"><i class="fa-solid fa-list-check text-warning me-2"></i>Interactive Equipment Checklist</h5>
+                    <span class="badge bg-success" id="gearCounter">0 / 10 packed</span>
+                </div>
+                <div class="progress mb-3" style="height:8px;"><div class="progress-bar bg-success" id="gearProgress" style="width:0%;"></div></div>
+                <div class="d-flex flex-column gap-2 small" id="gearChecklist">
+                    {% for item in [
+                        'High-grip trekking shoes (with ankle support)',
+                        'Minimum 2–3 liters drinking water + ORS',
+                        'Personal first-aid kit & bandages',
+                        'Torch / headlamp with extra batteries',
+                        'Light dry snacks (chikki, nuts, energy bars)',
+                        'Full-charged phone + power bank',
+                        'Offline map / QR Heritage Pass saved',
+                        'Valid ID proof & emergency contact note',
+                        'Rain poncho / windcheater (seasonal)',
+                        'Garbage bag to carry back all plastic waste'
+                    ] %}
+                    <label class="form-check p-2 bg-light rounded-3 border d-flex align-items-center gap-2 mb-0" style="cursor:pointer;">
+                        <input class="form-check-input m-0 gear-item" type="checkbox">
+                        <span>{{ item }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Fort Heritage Code of Ethics -->
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 p-4 border shadow-sm h-100">
+                <h5 class="font-heritage text-danger mb-3"><i class="fa-solid fa-shield-heart me-2"></i>Fort Heritage Code of Ethics</h5>
+                <h6 class="fw-bold text-success mb-2"><i class="fa-solid fa-circle-check me-1"></i>DO's</h6>
+                <ul class="small text-secondary mb-4">
+                    <li>Carry back every wrapper, bottle, and single-use plastic item.</li>
+                    <li>Show deep reverence at samadhis, temples, and royal memorials.</li>
+                    <li>Respect local villagers, guides, and forest department rules.</li>
+                    <li>Stay on marked trails and inform someone before solo treks.</li>
+                </ul>
+                <h6 class="fw-bold text-danger mb-2"><i class="fa-solid fa-ban me-1"></i>DON'Ts</h6>
+                <ul class="small text-secondary mb-0">
+                    <li>Never consume alcohol, tobacco, or loud party music on historic forts.</li>
+                    <li>Never carve names, paint graffiti, or remove stones from bastions.</li>
+                    <li>Do not litter water cisterns (Taake) used by trekkers &amp; wildlife.</li>
+                    <li>Do not take risky cliff-edge selfies in fog or strong winds.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const items = document.querySelectorAll('.gear-item');
+function updateGear() {
+    const checked = document.querySelectorAll('.gear-item:checked').length;
+    const total = items.length;
+    document.getElementById('gearCounter').innerText = `${checked} / ${total} packed`;
+    document.getElementById('gearProgress').style.width = `${(checked / total) * 100}%`;
+}
+items.forEach(i => i.addEventListener('change', updateGear));
+</script>
+{% endblock %}

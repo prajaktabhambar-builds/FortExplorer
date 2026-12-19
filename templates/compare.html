@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Compare Destinations - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-4">
+    <h2 class="font-heritage fw-bold text-success mb-1"><i class="fa-solid fa-scale-balanced text-warning me-2"></i>Compare Destinations</h2>
+    <p class="small text-muted mb-4">Compare forts and heritage sites side by side.</p>
+
+    <form method="GET" class="bg-white p-3 rounded-4 border shadow-sm mb-4">
+        <label class="form-label small fw-bold">Comma-separated destination IDs or quick pick:</label>
+        <div class="d-flex flex-wrap gap-2">
+            <select id="cmpAdd" class="form-select form-select-sm" style="max-width:300px;">
+                <option value="">Add a destination to compare...</option>
+                {% for d in all_destinations %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+            </select>
+            <button type="button" class="btn btn-sm btn-fe-primary" onclick="addCompare()">Add</button>
+            <a href="{{ url_for('public.compare') }}" class="btn btn-sm btn-outline-secondary">Reset (UNESCO Trio)</a>
+        </div>
+    </form>
+
+    {% if compared %}
+    <div class="table-responsive bg-white rounded-4 border shadow-sm">
+        <table class="table table-bordered mb-0 align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th style="width:180px;">Attribute</th>
+                    {% for d in compared %}
+                    <th class="text-center">
+                        <img src="{{ image_url(d.primary_image) }}" class="rounded-3 mb-2" style="width:140px; height:90px; object-fit:cover;">
+                        <div class="font-heritage fw-bold text-success"><a href="{{ url_for('public.destination', slug=d.slug) }}" class="text-success text-decoration-none">{{ d.name }}</a></div>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody class="small">
+                <tr><th>District</th>{% for d in compared %}<td class="text-center">{{ d.district_name }}</td>{% endfor %}</tr>
+                <tr><th>Category</th>{% for d in compared %}<td class="text-center">{{ d.category_name }}</td>{% endfor %}</tr>
+                <tr><th>UNESCO Status</th>{% for d in compared %}<td class="text-center">{% if d.is_unesco_site %}<span class="badge bg-warning text-dark">UNESCO Nominated</span>{% else %}—{% endif %}</td>{% endfor %}</tr>
+                <tr><th>Altitude</th>{% for d in compared %}<td class="text-center">{{ (d.altitude_meters ~ ' m') if d.altitude_meters else 'N/A' }}</td>{% endfor %}</tr>
+                <tr><th>Difficulty</th>{% for d in compared %}<td class="text-center">{{ get_difficulty_badge(d.difficulty_level) }}</td>{% endfor %}</tr>
+                <tr><th>Best Season</th>{% for d in compared %}<td class="text-center">{{ d.best_season or 'October to February' }}</td>{% endfor %}</tr>
+                <tr><th>Entry Fees</th>{% for d in compared %}<td class="text-center">{{ d.entry_fees or 'Not verified' }}</td>{% endfor %}</tr>
+                <tr><th>Facilities</th>{% for d in compared %}<td class="text-center">{{ d.facilities or 'Information unavailable' }}</td>{% endfor %}</tr>
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+const CUR_IDS = {{ selected_ids|tojson }};
+function addCompare() {
+    const id = +document.getElementById('cmpAdd').value;
+    if (!id) return;
+    if (!CUR_IDS.includes(id)) CUR_IDS.push(id);
+    window.location.href = '/compare?ids=' + CUR_IDS.slice(-4).join(',');
+}
+</script>
+{% endblock %}

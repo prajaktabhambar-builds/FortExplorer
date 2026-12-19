@@ -32,7 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             try {
-                const response = await fetch('api/toggle-wishlist.php', {
+                const response = await fetch('/api/toggle-wishlist', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (data.status === 'unauthorized') {
                     showToast('Please sign in to save places to your Wishlist.', 'warning');
                     setTimeout(() => {
-                        window.location.href = 'login.php?redirect=' + encodeURIComponent(window.location.pathname);
+                        window.location.href = '/login?redirect=' + encodeURIComponent(window.location.pathname);
                     }, 1200);
                 } else {
                     if (icon) icon.className = originalClass;
@@ -138,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             debounceTimer = setTimeout(async () => {
                 try {
-                    const res = await fetch(`api/search-autocomplete.php?q=${encodeURIComponent(query)}`);
+                    const res = await fetch(`/api/search-autocomplete?q=${encodeURIComponent(query)}`);
                     const data = await res.json();
                     
                     if (dropdown) dropdown.remove();

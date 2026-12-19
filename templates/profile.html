@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ __('nav_profile') }} - {{ APP_NAME }}{% endblock %}
+{% block content %}
+<div class="container py-4" style="max-width:900px;">
+    <h2 class="font-heritage fw-bold text-success mb-4">{{ __('nav_profile') }}</h2>
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-3 fw-bold text-success">{{ stats.visited }}</div><div class="small text-muted">Visited</div></div></div>
+        <div class="col-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-3 fw-bold text-danger">{{ stats.wishlist }}</div><div class="small text-muted">Wishlist</div></div></div>
+        <div class="col-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-3 fw-bold text-primary">{{ stats.reviews }}</div><div class="small text-muted">Reviews</div></div></div>
+        <div class="col-3"><div class="bg-white p-3 rounded-4 border shadow-sm"><div class="fs-3 fw-bold text-warning">{{ stats.badges }}</div><div class="small text-muted">Badges</div></div></div>
+    </div>
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <h5 class="font-heritage fw-bold mb-3">Profile Details</h5>
+                <form method="POST">
+                    {{ csrf_field() }}
+                    <div class="mb-2"><label class="form-label small fw-bold">Full Name</label><input type="text" name="name" value="{{ current_user.name }}" class="form-control" required></div>
+                    <div class="mb-2"><label class="form-label small fw-bold">Email</label><input type="email" value="{{ current_user.email }}" class="form-control" disabled></div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-md-6"><label class="form-label small fw-bold">Phone</label><input type="text" name="phone" value="{{ current_user.phone or '' }}" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label small fw-bold">Home District</label><select name="home_district" class="form-select">{% for d in districts %}<option value="{{ d.name_en }}" {% if current_user.home_district == d.name_en %}selected{% endif %}>{{ d.name_en }}</option>{% endfor %}</select></div>
+                    </div>
+                    <div class="mb-3"><label class="form-label small fw-bold">Bio</label><textarea name="bio" class="form-control" rows="2">{{ current_user.bio or '' }}</textarea></div>
+                    <button class="btn btn-fe-primary rounded-pill px-4">{{ __('btn_save_changes') }}</button>
+                </form>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="bg-white rounded-4 p-4 border shadow-sm">
+                <h5 class="font-heritage fw-bold mb-3">Change Password</h5>
+                <form method="POST">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="action" value="change_password">
+                    <div class="mb-2"><label class="form-label small fw-bold">Current Password</label><input type="password" name="current_password" class="form-control" required></div>
+                    <div class="mb-3"><label class="form-label small fw-bold">New Password</label><input type="password" name="new_password" class="form-control" minlength="6" required></div>
+                    <button class="btn btn-outline-dark rounded-pill px-4">Update Password</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

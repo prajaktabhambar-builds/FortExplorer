@@ -1,0 +1,17 @@
+{% extends "admin/base_admin.html" %}
+{% block header_title %}Community Moderation{% endblock %}
+{% block content %}
+<div class="admin-card"><div class="table-responsive"><table class="table admin-table small align-middle">
+    <thead><tr><th>Title</th><th>Author</th><th>Status</th><th>Likes</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>{% for p in posts %}<tr>
+        <td class="fw-bold">{{ p.title }}</td><td>{{ p.author_name }}</td>
+        <td><span class="badge bg-{{ 'success' if p.status == 'published' else 'secondary' }}">{{ p.status }}</span></td>
+        <td>{{ p.likes_count or 0 }}</td>
+        <td class="text-end">
+            <form method="POST" class="d-inline">{{ csrf_field() }}<input type="hidden" name="post_id" value="{{ p.id }}">
+                <button name="action" value="{{ 'hidden' if p.status == 'published' else 'published' }}" class="btn btn-sm btn-outline-warning py-0 px-2">Toggle</button>
+                <button name="action" value="delete" class="btn btn-sm btn-outline-danger py-0 px-2"><i class="fa-solid fa-trash"></i></button>
+            </form>
+        </td></tr>{% endfor %}</tbody>
+</table></div></div>
+{% endblock %}

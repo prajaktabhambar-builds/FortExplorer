@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Maharashtra Fort Directory - Admin{% endblock %}
+{% block header_title %}Maharashtra Fort Directory (350+){% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card border-start border-4 border-success"><div class="admin-stat-icon" style="background:#163820;"><i class="fa-solid fa-shield-halved"></i></div><div><div class="admin-stat-number">{{ stats.total }}</div><div class="admin-stat-label">Total Forts</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card border-start border-4 border-info"><div class="admin-stat-icon" style="background:#0284c7;"><i class="fa-solid fa-circle-check"></i></div><div><div class="admin-stat-number">{{ stats.verified }}</div><div class="admin-stat-label">Verified</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card border-start border-4 border-warning"><div class="admin-stat-icon" style="background:#c59b27;"><i class="fa-solid fa-crown"></i></div><div><div class="admin-stat-number">{{ stats.unesco }}</div><div class="admin-stat-label">UNESCO Sites</div></div></div></div>
+    <div class="col-xl-3 col-sm-6"><div class="admin-stat-card border-start border-4 border-danger"><div class="admin-stat-icon" style="background:#8b2616;"><i class="fa-solid fa-map-location-dot"></i></div><div><div class="admin-stat-number">{{ stats.districts_count }} / 36</div><div class="admin-stat-label">Districts</div></div></div></div>
+</div>
+
+<div class="admin-card">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+            <h5 class="font-heritage fw-bold mb-0">Master Forts Table</h5>
+            <span class="small text-muted">Showing {{ forts|length }} of {{ total_filtered }} matching records (Page {{ page }} of {{ total_pages }})</span>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('admin.fort_import_export') }}" class="btn btn-sm btn-outline-secondary"><i class="fa-solid fa-file-csv me-1 text-success"></i>CSV Import / Export</a>
+            <a href="{{ url_for('admin.fort_form') }}" class="btn btn-sm btn-success"><i class="fa-solid fa-plus me-1"></i>Add New Fort</a>
+        </div>
+    </div>
+
+    <form method="GET" class="p-3 bg-light rounded-3 border mb-3">
+        <div class="row g-2 align-items-center">
+            <div class="col-lg-3 col-md-6"><input type="text" name="q" value="{{ search }}" class="form-control form-control-sm" placeholder="Search name, taluka..."></div>
+            <div class="col-lg-2 col-md-6"><select name="district_id" class="form-select form-select-sm"><option value="">All 36 Districts</option>{% for d in districts %}<option value="{{ d.id }}" {% if filter_district == d.id %}selected{% endif %}>{{ d.name_en }}</option>{% endfor %}</select></div>
+            <div class="col-lg-2 col-md-4"><select name="category_id" class="form-select form-select-sm"><option value="">All Classifications</option>{% for c in categories %}<option value="{{ c.id }}" {% if filter_category == c.id %}selected{% endif %}>{{ c.traditional_name }}</option>{% endfor %}</select></div>
+            <div class="col-lg-2 col-md-4"><select name="status" class="form-select form-select-sm"><option value="">All Statuses</option>{% for s in ['verified','pending_verification','needs_correction','unverified'] %}<option value="{{ s }}" {% if filter_status == s %}selected{% endif %}>{{ s.replace('_',' ').title() }}</option>{% endfor %}</select></div>
+            <div class="col-lg-3 col-md-4 d-flex align-items-center gap-2">
+                <div class="form-check form-check-inline small mb-0"><input class="form-check-input" type="checkbox" name="unesco" value="1" {% if filter_unesco %}checked{% endif %}><label class="form-check-label">UNESCO</label></div>
+                <div class="form-check form-check-inline small mb-0"><input class="form-check-input" type="checkbox" name="shivaji" value="1" {% if filter_shivaji %}checked{% endif %}><label class="form-check-label">Shivaji</label></div>
+                <button class="btn btn-sm btn-dark">Filter</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="table-responsive">
+        <table class="table admin-table align-middle small">
+            <thead><tr><th>Fort</th><th>District</th><th>Classification</th><th>Altitude</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+            <tbody>
+                {% for f in forts %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ f.name }} {% if f.is_unesco_site %}<span class="badge bg-warning text-dark">UNESCO</span>{% endif %}</div>
+                        <div class="text-muted">{{ f.name_mr }}</div>
+                    </td>
+                    <td>{{ f.district_name }}<div class="text-muted">{{ f.taluka or '' }}</div></td>
+                    <td><span class="badge" style="background:{{ f.badge_color or '#163820' }};">{{ f.traditional_name }}</span></td>
+                    <td>{{ (f.altitude_meters ~ ' m') if f.altitude_meters else '—' }}</td>
+                    <td><a href="{{ url_for('admin.forts', toggle_verify=f.id) }}" class="badge text-decoration-none bg-{{ 'success' if f.verification_status == 'verified' else 'warning text-dark' }}">{{ (f.verification_status or 'verified').replace('_',' ').title() }}</a></td>
+                    <td class="text-end">
+                        <a href="{{ url_for('public.destination', slug=f.slug) }}" target="_blank" class="btn btn-sm btn-outline-info py-1 px-2"><i class="fa-solid fa-eye"></i></a>
+                        <a href="{{ url_for('admin.fort_form', id=f.id) }}" class="btn btn-sm btn-outline-primary py-1 px-2"><i class="fa-solid fa-pen-to-square"></i></a>
+                        <form method="POST" action="{{ url_for('admin.fort_delete') }}" class="d-inline" onsubmit="return confirm('Delete this fort?');">
+                            {{ csrf_field() }}<input type="hidden" name="id" value="{{ f.id }}">
+                            <button class="btn btn-sm btn-outline-danger py-1 px-2"><i class="fa-solid fa-trash-can"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if total_pages > 1 %}
+    <nav class="mt-3 d-flex justify-content-end"><ul class="pagination pagination-sm mb-0">
+        {% for p in range(1, total_pages + 1) %}
+            {% if p == 1 or p == total_pages or (p >= page - 2 and p <= page + 2) %}
+                <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="{{ url_for('admin.forts', page=p, q=search or None, district_id=filter_district, category_id=filter_category, status=filter_status or None, unesco=1 if filter_unesco else None, shivaji=1 if filter_shivaji else None) }}">{{ p }}</a></li>
+            {% endif %}
+        {% endfor %}
+    </ul></nav>
+    {% endif %}
+</div>
+{% endblock %}
