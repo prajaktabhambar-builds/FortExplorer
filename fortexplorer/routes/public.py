@@ -68,7 +68,31 @@ def offline_page():
 
 @public_bp.route("/favicon.ico")
 def favicon():
+    icon_192 = os.path.join(current_app.root_path, "assets", "images", "icons", "icon-192.png")
+    if os.path.exists(icon_192):
+        return send_from_directory(os.path.dirname(icon_192), "icon-192.png", mimetype="image/png")
     return send_from_directory(os.path.join(current_app.root_path, "assets", "images"), "logo.svg", mimetype="image/svg+xml")
+
+
+@public_bp.route("/.well-known/assetlinks.json")
+def assetlinks():
+    """Android Digital Asset Links file for Google Play Store Trusted Web Activity (TWA)."""
+    package_name = os.environ.get("ANDROID_PACKAGE_NAME", "in.fortexplorer.app")
+    sha256_fp = os.environ.get("ANDROID_SHA256_FINGERPRINT", "REPLACE_WITH_PLAY_STORE_SHA256_FINGERPRINT")
+    return make_response(
+        json.dumps([
+            {
+                "relation": ["delegate_permission/common.handle_all_urls"],
+                "target": {
+                    "namespace": "android_app",
+                    "package_name": package_name,
+                    "sha256_cert_fingerprints": [sha256_fp],
+                },
+            }
+        ], indent=2),
+        200,
+        {"Content-Type": "application/json"},
+    )
 
 
 @public_bp.route("/set-lang/<lang>")

@@ -1,18 +1,65 @@
 {
-  "name": "Fort Explorer - Maharashtra Tourism & Heritage Platform",
+  "id": "/",
+  "name": "Fort Explorer - Maharashtra Forts & Heritage",
   "short_name": "FortExplorer",
-  "description": "Discover History, Explore Heritage, Create Memories across Maharashtra Forts.",
-  "start_url": "index.php",
+  "description": "Discover 367+ verified Maharashtra forts across all 36 districts, 11 UNESCO Maratha Military Landscapes, interactive maps, audio guides, and smart trip planning.",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
-  "background_color": "#faf8f5",
+  "background_color": "#163820",
   "theme_color": "#163820",
+  "lang": "en",
+  "categories": ["travel", "education", "navigation"],
   "icons": [
     {
-      "src": "assets/images/logo.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "/assets/images/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/assets/images/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "367+ Forts Directory",
+      "short_name": "Forts",
+      "description": "Browse Maharashtra forts across 36 districts",
+      "url": "/forts",
+      "icons": [{ "src": "/assets/images/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Interactive Map",
+      "short_name": "Map",
+      "description": "Explore forts on the Leaflet map",
+      "url": "/map",
+      "icons": [{ "src": "/assets/images/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Trip Planner",
+      "short_name": "Plan Trip",
+      "description": "Plan and optimize multi-fort routes",
+      "url": "/trip-planner",
+      "icons": [{ "src": "/assets/images/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "My Travel Journey",
+      "short_name": "Journey",
+      "description": "View visited forts, wishlist & badges",
+      "url": "/my-journey",
+      "icons": [{ "src": "/assets/images/icons/icon-192.png", "sizes": "192x192" }]
     }
   ]
 }

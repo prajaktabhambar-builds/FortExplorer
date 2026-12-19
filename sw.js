@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fortexplorer-py-v2.0';
+const CACHE_NAME = 'fortexplorer-py-v2.1';
 const CORE_ASSETS = [
   '/',
   '/explore',
@@ -9,6 +9,9 @@ const CORE_ASSETS = [
   '/assets/js/ai-assistant.js',
   '/assets/images/logo.svg',
   '/assets/images/default-fort.svg',
+  '/assets/images/icons/icon-192.png',
+  '/assets/images/icons/icon-512.png',
+  '/assets/images/icons/apple-touch-icon.png',
   '/offline.html'
 ];
 
